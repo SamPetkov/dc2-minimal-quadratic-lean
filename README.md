@@ -1,5 +1,7 @@
 # Quadratic momentum in the second Weyl algebra
 
+[Single-column PDF](reading-edition/main.pdf) · [LaTeX source](reading-edition/main.tex)
+
 **Samuil Petkov** · [Hexagon 2612.01605v1](https://hexagonmath.org/2612.01605v1) · [Lean sources](DC2Minimal/) · [Arithmetic checks](anc/)
 
 The construction specifies a map on the four Weyl generators. To test it, first check the commutation relations and then ask whether the image contains each generator. The formal witness for non-surjectivity uses a generator that is moved by a symmetry fixing the image.

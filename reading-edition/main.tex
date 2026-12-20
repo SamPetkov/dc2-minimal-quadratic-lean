@@ -1,0 +1,881 @@
+\documentclass[10pt]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\allowdisplaybreaks[2]
+\raggedbottom
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[hyphens]{url}
+\usepackage[hidelinks,breaklinks=true]{hyperref}
+\def\UrlBreaks{\do\/\do\_\do\-\do\.\do\:}
+\def\UrlBigBreaks{\do\/\do\_}
+
+\hypersetup{
+  pdftitle={Minimal Quadratic-Momentum Counterexamples to the Two-Dimensional Dixmier Conjecture, Four-Variable Jacobian Conjecture, and Poisson Conjecture with Full Lean 4 Kernel Verification},
+  pdfauthor={Samuil Petkov}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\Frac}{\operatorname{Frac}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\code}[1]{\textup{\texttt{#1}}}
+\newcommand{\leanid}[1]{\textup{\nolinkurl{#1}}}
+\newcommand{\filepath}[1]{\textup{\nolinkurl{#1}}}
+\newcommand{\DC}{\mathrm{DC}}
+\newcommand{\JC}{\mathrm{JC}}
+\newcommand{\PC}{\mathrm{PC}}
+
+\title[Minimal Quadratic-Momentum Counterexamples to $\DC_2$, $\JC_4$, and $\PC_2$]{Minimal Quadratic-Momentum Counterexamples to the Two-Dimensional Dixmier Conjecture, Four-Variable Jacobian Conjecture, and Poisson Conjecture with Full Lean~4 Kernel Verification}
+
+\author{Samuil Petkov}
+\address{Department of Physics, \'Ecole normale sup\'erieure, Universit\'e PSL, Paris, France}
+\email{samuil.petkov@phys.ens.psl.eu}
+\date{11 December 2026}
+
+\subjclass[2020]{Primary 16S32, 14R15; Secondary 17B63, 16W20, 68V20}
+\keywords{Dixmier conjecture, second Weyl algebra, Jacobian conjecture, Poisson conjecture, quadratic-momentum operators, Ore localization, Kronecker unicity, Lean~4 formalization}
+
+\usepackage{xcolor}
+\definecolor{CrossRef}{HTML}{174CA0}
+\definecolor{CitationGreen}{HTML}{006955}
+\definecolor{ExternalLink}{HTML}{802F3E}
+\definecolor{ProofLink}{HTML}{693A90}
+\hypersetup{colorlinks=true,linkcolor=CrossRef,citecolor=CitationGreen,urlcolor=ExternalLink,filecolor=ProofLink,pdfborder={0 0 0}}
+\providecommand{\proofhref}[2]{\href{#1}{\textcolor{ProofLink}{#2}}}
+\begin{document}
+
+\begin{abstract}
+The first disproof and Lean~4 formalization of the two-dimensional Dixmier Conjecture $\DC_2(K)$ was published on 6~December~2026 by Daniil Kiselev (\nolinkurl{doi:10.5281/zenodo.24897505}; \nolinkurl{github.com/DaniilKi/a2-weyl-self-embedding}), who quantized Christopher~D.~Long's rank-two Poisson counterexample (\nolinkurl{arXiv:2608.23777}) to construct a proper self-embedding of $A_2(\Q)$ with differential orders $(0, 4, 6, 10)$, maximum total degree~$68$, $6{,}977$ PBW monomials, and an order-$0$ reducible generator $R = x(2 - 3xq)$.
+
+We present an independent family of counterexamples to $\DC_2(K)$ arising from contracted cuspidal rational Legendrian geometry that achieves four sharp structural advances: (i)~\emph{minimal nonlinear maximum momentum degree} $\max \deg_{p,z} = 2$, attained uniformly as $\deg_{p,z} = (2, 2, 2, 2)$ across all four generators, contrasting sharply with the linear-momentum regime $\deg_{p,z} \le (0, 0, 1, 1)$ where every endomorphism restricts on $K[x, q]$ to a two-variable Keller map and thus reduces to the still-open planar Jacobian Conjecture $\JC_2(K)$; (ii)~\emph{substantially lower algebraic complexity}, requiring $2{,}032$ PBW monomials ($(324, 463, 707, 538)$) and maximum total degree~$32$ ($(27, 29, 32, 30)$) over~$\Q$---a $3.43\times$ reduction in term count, $2.125\times$ reduction in total degree, and $5\times$ reduction in maximum momentum order relative to Kiselev's map---together with a $1{,}705$-term companion ($(306, 433, 545, 421)$) over the quartic number field $\Q[t]/(21789 t^4 + 5688 t^3 + 1036 t^2 + 352 t + 1024)$; (iii)~\emph{no order-$0$ reducible generator and a distinct non-surjectivity mechanism}, using an explicit order-$2$ Ore-localized involution $\tilde{\tau} \in \Aut_K(A_2(K)[x^{-1}])$ (supported on $22$ and $21$ Laurent terms, arising as an exact gauge conjugation $e^{-H/2}\tau_0 e^{H/2}$) that fixes the image of the endomorphism while sending $x \mapsto -x$, yielding both non-surjectivity in $A_2(K)$ and non-birationality in every Ore skew-field extension $\Frac(A_2(K))$ over every characteristic-zero field~$K$; and (iv)~\emph{a simultaneous all-orders formal-$\hbar$ polynomial deformation} in $A_2(K[\hbar])$ whose direct semiclassical degeneration ($\hbar \to 0$) yields simultaneous, unconditional disproofs of the two-pair Poisson Conjecture $\PC_2(K)$ and four-variable Jacobian Conjecture $\JC_4(K)$ (with $\det J \equiv 1$ and an explicit rational point collision in $\Q^4 \hookrightarrow K^4$) without invoking the Belov-Kanel--Kontsevich or Tsuchimoto equivalences.
+
+All results for the pure-$\Q$ family over arbitrary characteristic-zero fields~$K$ are machine-checked end-to-end inside the pure Lean~4.27.0 kernel ($5$ modules, $11{,}680$ lines, $68/68$ exported theorems strictly within \code{[propext, Classical.choice, Quot.sound]}, zero \code{sorry}, zero \code{native\_decide}, zero custom axioms, and zero external mathematical hypotheses) via a formally proved exact bivariate Kronecker unicity bridge, accompanied by a zero-dependency exact rational Python verifier (\filepath{anc/verify_dc2_counterexamples.py}) certifying both the pure-$\Q$ and compact $\Q(\alpha)$ datasets with zero failures.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+Let $K$ be a field of characteristic zero, and let $A_n(K)$ denote the $n$-th Weyl algebra over~$K$, generated as a unital associative $K$-algebra by $x_1, \dots, x_n, p_1, \dots, p_n$ subject to the canonical commutation relations $[p_i, x_j] = \delta_{ij}$ and $[x_i, x_j] = [p_i, p_j] = 0$. In his foundational $1968$ memoir on the Weyl algebras, Dixmier~\cite{Dixmier1968} formulated the following problem (Problem~1 of~\cite{Dixmier1968}):
+
+\begin{conjecture}[Dixmier Conjecture $\DC_n(K)$~\cite{Dixmier1968}]\label{conj:dc}
+Every unital $K$-algebra endomorphism $\varphi : A_n(K) \to A_n(K)$ is surjective, and hence (by simplicity of $A_n(K)$ in characteristic zero) an automorphism.
+\end{conjecture}
+
+This conjecture sits alongside Keller's $1939$ Jacobian Conjecture $\JC_m(K)$~\cite{Keller1939} (asking whether every polynomial map $F : K^m \to K^m$ with constant nonzero Jacobian determinant admits a polynomial inverse; see~\cite{BassConnellWright1982,VanDenEssen2000}) and the Poisson Conjecture $\PC_n(K)$ (asking whether every Poisson endomorphism of the canonical symplectic polynomial algebra $K[x_1, \dots, x_n, p_1, \dots, p_n]$ is an automorphism). Building on characteristic-$p$ reduction and $p$-curvature techniques, Tsuchimoto~\cite{Tsuchimoto2003,Tsuchimoto2005}, Belov-Kanel and Kontsevich~\cite{BelovKanelKontsevich2005,BelovKanelKontsevich2007}, and Adjamagbo and van den Essen~\cite{AdjamagboVanDenEssen2007} established that $\DC_n$ implies $\JC_n$ for every~$n$, while $\JC_{2n}$ implies $\DC_n$, yielding the stable equivalence $\DC_\infty \iff \PC_\infty \iff \JC_\infty$. Meanwhile, automorphism groups of $A_1$ were studied by Dixmier~\cite{Dixmier1968} and Makar-Limanov~\cite{MakarLimanov1984}, and an integro-differential analogue of the Dixmier conjecture was proved by Bavula~\cite{Bavula2012}.
+
+In~$2026$, all three conjectures were transformed by explicit low-dimensional counterexamples. In July~$2026$, Levent Alp\"oge announced an explicit three-variable counterexample to $\JC_3$ (see Gao~\cite{Gao2026} and van den Essen~\cite{VanDenEssen2026} for self-contained geometric expositions and explicit families in every dimension $m \ge 3$), which by $\DC_n \implies \JC_n$ also refuted $\DC_n$ for all $n \ge 3$. Shortly afterward, Christopher~D.~Long~\cite{Long2026} constructed an explicit counterexample to the rank-two Poisson Conjecture $\PC_2$. Most recently, on 6~December~2026, \emph{Daniil Kiselev}~\cite{Kiselev2026} published the \emph{first disproof of the two-dimensional Dixmier Conjecture $\DC_2(K)$}, together with an explicit Lean~4 formalization verified via an external kernel replay, by quantizing Long's~\cite{Long2026} Poisson endomorphism. The planar Jacobian Conjecture $\JC_2(K)$ and the one-dimensional Dixmier Conjecture $\DC_1(K)$ remain open.
+
+\subsection{Explicit Prior-Art Credit and Structural Comparison}\label{subsec:prior_art}
+
+We emphasize upfront that \emph{this paper is not the first disproof of $\DC_2(K)$}. Priority for the first disproof and the first Lean~4 formalization of $\neg \DC_2(K)$ belongs unambiguously to Daniil Kiselev~\cite{Kiselev2026} (Zenodo \code{doi:10.5281/zenodo.24897505}, published 6~December~2026; GitHub repository \url{https://github.com/DaniilKi/a2-weyl-self-embedding}, created 5~December~2026). Kiselev's counterexample maps the four canonical generators $(x, q, \partial_x, \partial_q)$ of $A_2(\Q)$ to four polynomial differential operators $(R, T, D, S)$ which, ordered by increasing differential order as $(R, S, T, D)$, have:
+\begin{itemize}[leftmargin=2em]
+  \item differential (momentum) orders $(0, 4, 6, 10)$ (maximum momentum order $10$);
+  \item total PBW degrees $(3, 26, 45, 68)$ (maximum total degree $68$);
+  \item PBW monomial counts $(2, 276, 1133, 5566)$, totaling $6{,}977$ monomials, with compact rational denominators (maximum denominator LCM $24$ decimal digits);
+  \item an order-$0$ reducible polynomial generator $R = 2x - 3x^2 q = x(2 - 3xq)$, whose factorization into two non-units in $A_2(K)$ directly rules out surjectivity, accompanied by a Lean~4 formalization (\nolinkurl{RankTwo.rankTwoCounterexample}) verified via Nanoda v0.4.17 and an index-$4$ skew-field non-birationality proof over every characteristic-zero field (formalized in Lean over~$\C$).
+\end{itemize}
+
+Our construction originates independently from contracted cuspidal rational Legendrian curves and explores the complementary structural regime: \emph{minimal nonlinear differential order}, \emph{absence of any order-$0$ generator}, \emph{all-orders formal-$\hbar$ polynomial quantization}, and \emph{non-surjectivity by a localized order-$2$ involution}. Table~\ref{tab:comparison} records the exact quantitative and structural comparison between Kiselev's construction and the two certificates presented here. For complete scholarly balance, we explicitly highlight the one metric where Kiselev's operators are substantially smaller: coefficient denominator bit-length ($24$ decimal digits vs.\ $112$--$133$ digits per generator / $140$ digits overall for our pure-$\Q$ map).
+
+\begin{table}[htbp]
+\centering
+\caption{Quantitative and structural comparison between Kiselev's first disproof of $\DC_2(K)$~\cite{Kiselev2026} and the minimal quadratic-momentum constructions of this paper.}\label{tab:comparison}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Metric & Kiselev~\cite{Kiselev2026} (Dec 2026) & Present Pure-$\Q$ & Present Compact $\Q(\alpha)$ \\
+\midrule
+Base field & $\Q$ (all char-$0$ $K$) & $\Q$ (all char-$0$ $K$) & Quartic $\Q(\alpha)$ (eq.~\eqref{eq:minpoly}) \\
+Momentum orders $\deg_{p,z}$ & $(0, 4, 6, 10)$ (max $10$) & $\mathbf{(2, 2, 2, 2)}$ (min max $2$) & $\mathbf{(2, 2, 2, 2)}$ (min max $2$) \\
+Total PBW degrees & $(3, 26, 45, 68)$ (max $68$) & $\mathbf{(27, 29, 32, 30)}$ (max $\mathbf{32}$) & $\mathbf{(27, 29, 32, 30)}$ (max $\mathbf{32}$) \\
+PBW monomial counts & $(2, 276, 1133, 5566)$ & $(324, 463, 707, 538)$ & $(306, 433, 545, 421)$ \\
+Total PBW monomials & $6{,}977$ & $\mathbf{2{,}032}$ ($3.43\times$ fewer) & $\mathbf{1{,}705}$ ($4.09\times$ fewer) \\
+Cleared denominator LCM & $\le 24$ digits & $112$--$133$d ($140$d overall) & Quartic field over $\Q$ \\
+Order-$0$ reducible gen.? & Yes ($R = x(2 - 3xq)$) & No (all four have $\deg_{p,z} = 2$) & No (all four have $\deg_{p,z} = 2$) \\
+Non-surjectivity proof & Reducibility of $R$ in $A_2(K)$ & Localized involution $\tilde{\tau}$ & Localized involution $\tilde{\tau}$ \\
+All-orders $\hbar$-poly.\ in $A_2(K[\hbar])$ & Fixed $\hbar = 1$ & Yes (kernel-verified) & Yes (same ansatz) \\
+Direct $\neg\PC_2(K)$ \& $\neg\JC_4(K)$ & Quantizes Long~\cite{Long2026} & Direct $\hbar \to 0$ limit (Lean~4) & Direct $\hbar \to 0$ limit \\
+Lean~4 kernel audit & Yes (Nanoda v0.4.17) & Yes (Lean 4.27.0, $68/68$ thms) & Exact Python verifier \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Main Theorems}\label{subsec:main_theorems}
+
+Throughout the paper, we denote the four canonical generators of $A_2(K)$ by $x, q, p, z$ subject to
+\begin{equation}\label{eq:weyl_rels}
+  [p, x] = 1, \qquad [z, q] = 1, \qquad [x, q] = [p, z] = [p, q] = [z, x] = 0.
+\end{equation}
+Every element $A \in A_2(K)$ expands uniquely in the normal-ordered Poincar\'e--Birkhoff--Witt (PBW) basis $\{x^a q^b p^c z^d : (a,b,c,d) \in \N^4\}$. For a nonzero element $A = \sum c_{a,b,c,d} x^a q^b p^c z^d$, its \emph{momentum degree} (differential order) and \emph{total PBW degree} are
+\[
+  \deg_{p,z}(A) := \max\{c + d : c_{a,b,c,d} \ne 0\}, \qquad \deg_{\mathrm{tot}}(A) := \max\{a + b + c + d : c_{a,b,c,d} \ne 0\}.
+\]
+We also work with the formal-$\hbar$ polynomial Weyl algebra $A_2(K[\hbar])$ (relations $[p, x] = \hbar$, $[z, q] = \hbar$) and the single-variable Ore localization $A_2(K)[x^{-1}]$ (PBW basis $\{x^a q^b p^c z^d : a \in \Z,\; b, c, d \in \N\}$).
+
+\begin{definition}[Canonical Statements of $\DC_2(K)$, $\PC_2(K)$, and $\JC_4(K)$]\label{def:three_conjs}
+Let $K$ be a field of characteristic zero.
+\begin{enumerate}[label=\textup{(\alph*)}, leftmargin=2.2em]
+  \item $\DC_2(K)$ (\leanid{DC2Minimal.DixmierConjecture2}) is the assertion that every unital $K$-algebra endomorphism $\varphi : A_2(K) \to A_2(K)$ is surjective.
+  \item $\PC_2(K)$ (\leanid{DC2Minimal.PoissonConjecture2}) is the assertion that every polynomial $4$-tuple $F = (F_0, F_1, F_2, F_3) \in K[x, q, p, z]^4$ satisfying $\{F_2, F_0\} = \{F_3, F_1\} = 1$ and $\{F_0, F_1\} = \{F_2, F_3\} = \{F_2, F_1\} = \{F_3, F_0\} = 0$ admits a polynomial left-inverse $G \in K[x, q, p, z]^4$ with $G_i(F_0, F_1, F_2, F_3) = u_i$ for $i \in \{0, 1, 2, 3\}$ (where $(u_0, u_1, u_2, u_3) = (x, q, p, z)$).
+  \item $\JC_4(K)$ (\leanid{DC2Minimal.JacobianConjecture4}) is the assertion that every polynomial $4$-tuple $F \in K[x, q, p, z]^4$ with $\det DF = 1$ in $K[x, q, p, z]$ admits a polynomial left-inverse $G \in K[x, q, p, z]^4$.
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Minimal Quadratic-Momentum Disproof of $\DC_2(K)$ and Formal-$\hbar$ Non-Surjectivity]\label{thm:main_dc2}
+For every field $K$ of characteristic zero, there exists an explicit $K$-algebra endomorphism
+\[
+  \hat{\Phi}_K : A_2(K) \longrightarrow A_2(K), \qquad (x, q, p, z) \longmapsto (\hat{X}_K, \hat{Q}_K, \hat{P}_K, \hat{Z}_K),
+\]
+defined over~$\Q$ and base-changed along $\Q \hookrightarrow K$, together with a single-variable localized order-$2$ automorphism $\tilde{\tau}_K \in \Aut_K(A_2(K)[x^{-1}])$ and an all-orders formal-$\hbar$ polynomial lift $\hat{\Phi}_{K,\hbar} : A_2(K[\hbar]) \to A_2(K[\hbar])$, such that:
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=2.2em]
+  \item \textup{(Exact PBW invariants)} The four images $(\hat{X}_K, \hat{Q}_K, \hat{P}_K, \hat{Z}_K)$ have exact PBW support cardinalities $(324, 463, 707, 538)$ (summing to $2{,}032$), exact momentum degrees $\deg_{p,z} = (2, 2, 2, 2)$, and exact total degrees $(27, 29, 32, 30)$.
+  \item \textup{(Proper self-embedding)} $\hat{\Phi}_K$ is injective, yet $x \notin \im(\hat{\Phi}_K)$; hence $\hat{\Phi}_K$ is not surjective and $\DC_2(K)$ is false.
+  \item \textup{(Localized involution and Ore skew-field non-birationality)} The automorphism $\tilde{\tau}_K$ satisfies $\tilde{\tau}_K^2 = \mathrm{id}$, $\tilde{\tau}_K(x) = -x$, and $\tilde{\tau}_K(\iota(\hat{\Phi}_K(a))) = \iota(\hat{\Phi}_K(a))$ for all $a \in A_2(K)$, where $\iota : A_2(K) \hookrightarrow A_2(K)[x^{-1}]$ is the localization map. Consequently, in every division ring $D$ over~$K$ equipped with an embedding $j : A_2(K)[x^{-1}] \to D$ ($j(x) \ne 0$) and an extension $\tau_D \in \End_K(D)$ of $\tilde{\tau}_K$, the fixed-point locus $D^{\tau_D}$ is a division subring of~$D$ containing $j(\iota(\im \hat{\Phi}_K))$ and strictly excluding $j(x)$.
+  \item \textup{(All-orders formal-$\hbar$ counterexample)} $\hat{\Phi}_{K,\hbar}$ is a $K[\hbar]$-algebra endomorphism of $A_2(K[\hbar])$ specializing at $\hbar = 1$ to $\hat{\Phi}_K$, and $\hat{\Phi}_{K,\hbar}$ is likewise non-surjective.
+\end{enumerate}
+\end{theorem}
+
+Because $\hat{\Phi}_{K,\hbar}$ is an exact polynomial deformation in $A_2(K[\hbar])$, taking $\hbar \to 0$ yields a direct semiclassical refutation of both the rank-two Poisson Conjecture $\PC_2(K)$ and the four-variable Jacobian Conjecture $\JC_4(K)$ without importing any external equivalence theorem.
+
+\begin{theorem}[Direct Semiclassical Disproof of $\PC_2(K)$ and $\JC_4(K)$]\label{thm:main_pc2_jc4}
+Let $\Phi_{\mathrm{cl}, K} = (X_{\mathrm{cl}}, Q_{\mathrm{cl}}, P_{\mathrm{cl}}, Z_{\mathrm{cl}}) \in K[x, q, p, z]^4$ be the $\hbar = 0$ specialization of $\hat{\Phi}_{K,\hbar}$ over any characteristic-zero field~$K$. Then:
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=2.2em]
+  \item $\Phi_{\mathrm{cl}, K}$ preserves all six canonical Poisson brackets on $K[x, q, p, z]$:
+  \[
+    \{P_{\mathrm{cl}}, X_{\mathrm{cl}}\} = 1, \quad \{Z_{\mathrm{cl}}, Q_{\mathrm{cl}}\} = 1, \quad \{X_{\mathrm{cl}}, Q_{\mathrm{cl}}\} = \{P_{\mathrm{cl}}, Z_{\mathrm{cl}}\} = \{P_{\mathrm{cl}}, Q_{\mathrm{cl}}\} = \{Z_{\mathrm{cl}}, X_{\mathrm{cl}}\} = 0.
+  \]
+  \item The $4 \times 4$ Jacobian determinant satisfies $\det D\Phi_{\mathrm{cl}, K} = 1$ identically in $K[x, q, p, z]$.
+  \item The two explicit rational points $P_1 = (1, 1, 0, 0)$ and $P_2 = (-1, 3, p_2, z_2) \in \Q^4 \hookrightarrow K^4$ (with $p_2, z_2$ given explicitly in~\eqref{eq:collision_coords}, and satisfying $P_2 = \tilde{\tau}_{\mathrm{cl}}(P_1)$) satisfy $P_1 \ne P_2$ and $\Phi_{\mathrm{cl}, K}(P_1) = \Phi_{\mathrm{cl}, K}(P_2)$.
+  \item Consequently, $\Phi_{\mathrm{cl}, K}$ admits no polynomial left-inverse, refuting both $\PC_2(K)$ and $\JC_4(K)$ over every characteristic-zero field~$K$.
+\end{enumerate}
+\end{theorem}
+
+The next theorem clarifies why maximum momentum degree $\max\deg_{p,z} = 2$ (attained uniformly as $(2, 2, 2, 2)$ in Theorem~\ref{thm:main_dc2}) is the minimal nonlinear threshold in the differential-order filtration on $A_2(K)$: dropping to the affine/linear momentum regime $\deg_{p,z} \le (0, 0, 1, 1)$ forces a planar Keller map and hits the barrier of the still-open two-variable Jacobian Conjecture $\JC_2(K)$.
+
+\begin{theorem}[Sharpness of Quadratic Momentum Degree]\label{thm:minimality}
+Let $K$ be a field of characteristic zero, and let $\varphi : A_2(K) \to A_2(K)$ be any $K$-algebra endomorphism satisfying
+\[
+  \deg_{p,z}(\varphi(x)) = 0, \qquad \deg_{p,z}(\varphi(q)) = 0, \qquad \deg_{p,z}(\varphi(p)) \le 1, \qquad \deg_{p,z}(\varphi(z)) \le 1.
+\]
+Writing $f := \varphi(x) \in K[x, q]$ and $g := \varphi(q) \in K[x, q]$, the $2 \times 2$ Jacobian determinant $\partial_x f \, \partial_q g - \partial_q f \, \partial_x g$ is a unit in $K[x, q]$ (hence a nonzero scalar in $K^\times$). Thus $(f, g)$ is a planar Keller map, and no proper self-embedding of $A_2(K)$ can exist with momentum-degree profile $\le (0, 0, 1, 1)$ without first disproving $\JC_2(K)$.
+\end{theorem}
+
+Finally, passing to a quartic number field lowers the PBW monomial count further to $1{,}705$ terms while preserving the minimal nonlinear maximum momentum degree~$2$ (uniformly $(2, 2, 2, 2)$), total degrees $(27, 29, 32, 30)$, and localized involution obstruction.
+
+\begin{theorem}[Compact $1{,}705$-Term Companion over a Quartic Number Field]\label{thm:compact_qalpha}
+The quartic polynomial
+\begin{equation}\label{eq:minpoly}
+  M(t) := 21789 t^4 + 5688 t^3 + 1036 t^2 + 352 t + 1024 \in \Q[t]
+\end{equation}
+is irreducible over~$\Q$, defining the quartic number field $K_\alpha := \Q[t]/(M(t))$. There exists an explicit proper self-embedding $\hat{\Phi}_\alpha : A_2(K_\alpha) \to A_2(K_\alpha)$ (stored in \filepath{anc/dc2_counterexample_compact_Qalpha.json}) having $1{,}705$ PBW monomials ($(306, 433, 545, 421)$), momentum degrees $(2, 2, 2, 2)$, total degrees $(27, 29, 32, 30)$, and a localized order-$2$ involution $\tilde{\tau}_\alpha \in \Aut_{K_\alpha}(A_2(K_\alpha)[x^{-1}])$ with $22$ terms in $A_p$ and $21$ terms in $A_z$ fixing $\im(\hat{\Phi}_\alpha)$ while sending $x \mapsto -x$.
+\end{theorem}
+
+Theorems~\ref{thm:main_dc2}, \ref{thm:main_pc2_jc4}, and~\ref{thm:minimality} are completely machine-checked in Lean~4.27.0 against Mathlib~v4.27.0 with zero external hypotheses, zero \code{sorry}, zero \code{native\_decide}, and zero custom axioms (\leanid{DC2Minimal.not_dixmier_conjecture_2}, \leanid{DC2Minimal.dc2CounterexampleEnd_not_skewField_surjective}, \leanid{DC2Minimal.dc2CounterexampleEndFormal_not_surjective}, \leanid{DC2Minimal.not_poisson_conjecture_2}, \leanid{DC2Minimal.not_jacobian_conjecture_4}, and \leanid{DC2Minimal.linear_momentum_reduces_to_JC2}). Both the pure-$\Q$ certificate and Theorem~\ref{thm:compact_qalpha} are independently certified in exact rational and integer arithmetic by the zero-dependency script \filepath{anc/verify_dc2_counterexamples.py}.
+
+\section{Canonical Weyl Algebras, Ore Localization, and the Non-Surjectivity Core}\label{sec:algebra}
+
+To keep both our mathematical exposition and our Lean~4 formalization completely self-contained and free of external representation-theoretic assumptions, we construct the parameterized Weyl algebra and its single-variable Ore localization directly from their PBW basis and prove associativity, universal lifting, simplicity, and the localized involution obstruction from first principles.
+
+\subsection{Parameterized Weyl Algebra and Single-Variable Ore Localization}\label{subsec:weyl_def}
+
+For any integer $a \in \Z$ and natural number $k \in \N$, define the \emph{falling factorial} recursively by $(a)_0 := 1$ and $(a)_{k+1} := (a - k)(a)_k$ (\leanid{DC2Minimal.fallingFact}). Observe that $(n)_k = 0$ whenever $n \in \N$ and $n < k$, whereas $(n)_n = n! \ne 0$.
+
+\begin{lemma}[Falling-Factorial Chu--Vandermonde Identity]\label{lem:chu_vandermonde}
+For all $a, b \in \Z$ and $c \in \N$,
+\begin{equation}\label{eq:chu_vandermonde}
+  \sum_{k=0}^{c} \binom{c}{k} (a)_k (b)_{c-k} = (a + b)_c.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We proceed by induction on~$c$. The base case $c = 0$ is $1 = 1$. For the inductive step from $c$ to $c+1$, rewrite the factor $(a + b - c)$ on each summand via
+\[
+  (a + b - c)(a)_k(b)_{c-k} = (a - k)(a)_k(b)_{c-k} + (b - (c - k))(a)_k(b)_{c-k} = (a)_{k+1}(b)_{c-k} + (a)_k(b)_{c-k+1}.
+\]
+Multiplying by $\binom{c}{k}$, summing over $0 \le k \le c$, separating the $k = 0$ term $(b)_{c+1}$ and the $k = c+1$ term $(a)_{c+1}$, and applying Pascal's identity $\binom{c+1}{k+1} = \binom{c}{k} + \binom{c}{k+1}$ after reindexing the second sum gives~\eqref{eq:chu_vandermonde} at $c+1$. This is proved as \leanid{DC2Minimal.fallingFact_chu_vandermonde}.
+\end{proof}
+
+Let $R$ be a commutative ring and $\hbar \in R$. Define the localized PBW monomial index set $\mathcal{M}_{\mathrm{loc}} := \Z \times \N \times \N \times \N$ (\leanid{DC2Minimal.Monom4}), representing basis elements $e(a, b, c, d) = x^a q^b p^c z^d$, and let $A_2(R; \hbar)[x^{-1}]$ (\leanid{DC2Minimal.WeylA2InvXParam}) be the free $R$-module of finitely supported functions $\mathcal{M}_{\mathrm{loc}} \to_0 R$. Equip it with the $R$-bilinear multiplication determined on basis monomials by
+\begin{equation}\label{eq:pbw_mul}
+\begin{aligned}
+  &e(a_1, b_1, c_1, d_1) \cdot e(a_2, b_2, c_2, d_2) \\
+  &\quad := \sum_{k=0}^{c_1} \sum_{l=0}^{d_1}
+     \binom{c_1}{k}(a_2)_k \binom{d_1}{l}(b_2)_l \,\hbar^{k+l}\,
+     e(a_1 + a_2 - k,\, b_1 + b_2 - l,\, c_1 - k + c_2,\, d_1 - l + d_2),
+\end{aligned}
+\end{equation}
+where summands with $l > b_2$ automatically carry the coefficient $(b_2)_l = 0$.
+
+\begin{proposition}[Associativity, Faithful Action, and Universal Lifting]\label{prop:assoc}
+For every commutative ring $R$ and every $\hbar \in R$:
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=2.2em]
+  \item The multiplication~\eqref{eq:pbw_mul} makes $A_2(R; \hbar)[x^{-1}]$ an associative unital $R$-algebra with unit $1 = e(0, 0, 0, 0)$ and generators
+  \[
+    X = e(1, 0, 0, 0), \quad X^{-1} = e(-1, 0, 0, 0), \quad Q = e(0, 1, 0, 0), \quad P = e(0, 0, 1, 0), \quad Z = e(0, 0, 0, 1)
+  \]
+  satisfying $X X^{-1} = X^{-1} X = 1$, $[P, X] = \hbar$, $[Z, Q] = \hbar$, and $[X, Q] = [P, Z] = [P, Q] = [Z, X] = 0$.
+  \item Every ring homomorphism $f : R \to S$ induces a base-change ring homomorphism $A_2(R; \hbar)[x^{-1}] \to A_2(S; f(\hbar))[x^{-1}]$ acting coefficientwise on the PBW basis.
+  \item Given any $R$-algebra $B$ and elements $X', X'^{-1}, Q', P', Z' \in B$ satisfying $X' X'^{-1} = X'^{-1} X' = 1$ and the six Weyl relations with parameter $\hbar$, there exists a unique $R$-algebra homomorphism $\psi : A_2(R; \hbar)[x^{-1}] \to B$ sending $(X, X^{-1}, Q, P, Z) \mapsto (X', X'^{-1}, Q', P', Z')$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+We first establish associativity in the universal ring $R_0 = \Z[\hbar]$, $\hbar_0 = \hbar$. Consider the differential-operator action of $A_2(\Z[\hbar]; \hbar)[x^{-1}]$ on the free $\Z[\hbar]$-module $V := \bigoplus_{(i,j) \in \Z^2} \Z[\hbar] \cdot v_{i,j}$ defined by
+\[
+  e(a, b, c, d) \cdot v_{i,j} := (i)_c (j)_d \,\hbar^{c+d}\, v_{a + i - c,\, b + j - d}.
+\]
+Applying Lemma~\ref{lem:chu_vandermonde} twice (in the $x$-index and in the $q$-index) shows that $(e(m_1) \cdot e(m_2)) \cdot v_{i,j} = e(m_1) \cdot (e(m_2) \cdot v_{i,j})$ for all $m_1, m_2 \in \mathcal{M}_{\mathrm{loc}}$, so $A \mapsto (v \mapsto A \cdot v)$ preserves products. Moreover, this action is \emph{faithful} (\leanid{DC2Minimal.WeylA2InvXParam.act_faithful}): if $A \ne 0$, pick $(c_0, d_0)$ lexicographically maximal among $(c, d)$ appearing in the support of~$A$, and choose $i_0, j_0 \in \N$ larger than all $(c, d)$-orders in the support; evaluating $A \cdot v_{i, j}$ as a polynomial in $(i, j)$ (or testing directly at $i = c_0, j = d_0$ after peeling off lower degrees via inductive extraction) shows that $(c_0)_{c_0}(d_0)_{d_0} \hbar^{c_0+d_0} = c_0!\,d_0!\,\hbar^{c_0+d_0} \ne 0$ in the integral domain $\Z[\hbar]$ forces $A \cdot v \ne 0$. Faithfulness implies $(A \cdot B) \cdot C = A \cdot (B \cdot C)$ in $A_2(\Z[\hbar]; \hbar)[x^{-1}]$ (\leanid{DC2Minimal.WeylA2InvXParam.weylMul_assoc_polyZ}). Since~\eqref{eq:pbw_mul} is functorial along the unique ring homomorphism $\Z[\hbar] \to R$ sending $\hbar \mapsto \hbar$, associativity transfers verbatim to every $(R, \hbar)$ (\leanid{DC2Minimal.WeylA2InvXParam.weylMul_assoc}), proving~(i) and~(ii).
+
+For~(iii), define $\psi$ on the PBW basis by $\psi(e(a, b, c, d)) := (X')^a (Q')^b (P')^c (Z')^d$ (with negative powers of $X'$ interpreted via $(X'^{-1})^{|a|}$). Straightforward induction on $(c_1, d_1)$ shows that the Weyl relations in~$B$ yield the exact binomial reordering identities
+\[
+  (P')^{c_1} (X')^{a_2} = \sum_{k=0}^{c_1} \binom{c_1}{k}(a_2)_k \hbar^k (X')^{a_2 - k}(P')^{c_1 - k}, \qquad
+  (Z')^{d_1} (Q')^{b_2} = \sum_{l=0}^{d_1} \binom{d_1}{l}(b_2)_l \hbar^l (Q')^{b_2 - l}(Z')^{d_1 - l},
+\]
+so $\psi$ preserves~\eqref{eq:pbw_mul} and defines an $R$-algebra map (\leanid{DC2Minimal.WeylA2InvXParam.liftWeylA2InvXParam}). Uniqueness follows because PBW monomials are words in the generators (\leanid{DC2Minimal.WeylA2InvXParam.algHom_ext_gens}).
+\end{proof}
+
+The polynomial Weyl algebra $A_2(R; \hbar)$ (\leanid{DC2Minimal.WeylA2Param}) is the free $R$-module on the strictly nonnegative PBW basis $\mathcal{M}_+ := \N^4$ (\leanid{DC2Minimal.PolyMonom4}), which embeds faithfully as an $R$-subalgebra $\iota : A_2(R; \hbar) \hookrightarrow A_2(R; \hbar)[x^{-1}]$ (\leanid{DC2Minimal.WeylA2Param.embedInvX}) because $(a_2)_k = 0$ whenever $a_2 \in \N$ and $k > a_2$. We work with three canonical specializations:
+\begin{itemize}[leftmargin=2em]
+  \item $A_2(K) := A_2(K; 1)$ (\leanid{DC2Minimal.WeylA2}), the canonical second Weyl algebra over~$K$;
+  \item $A_2(K[\hbar]) := A_2(K[\hbar]; \hbar)$ (\leanid{DC2Minimal.WeylA2Formal}), the all-orders formal-$\hbar$ polynomial deformation;
+  \item $A_2(K)[x^{-1}] := A_2(K; 1)[x^{-1}]$ (\leanid{DC2Minimal.WeylA2InvX}), the single-variable Ore localization.
+\end{itemize}
+Just as in Proposition~\ref{prop:assoc}(iii), any quadruple $(X', Q', P', Z')$ in an $R$-algebra~$B$ satisfying the six Weyl relations with parameter $\hbar$ induces a unique $R$-algebra homomorphism $A_2(R; \hbar) \to B$ (\leanid{DC2Minimal.WeylA2Param.liftWeylA2Param}, uniqueness \leanid{DC2Minimal.WeylA2Param.algHom_ext_gens}).
+
+\subsection{Simplicity, Automatic Injectivity, and the Localized Involution Obstruction}\label{subsec:simplicity}
+
+\begin{theorem}[Automatic Injectivity over Every Characteristic-Zero Field]\label{thm:injectivity}
+Let $K$ be a field of characteristic zero, $B$ a nontrivial $K$-algebra, and $\varphi : A_2(K) \to B$ a unital $K$-algebra homomorphism. Then $\varphi$ is injective.
+\end{theorem}
+
+\begin{proof}
+For any $A \in A_2(K)$, the inner derivations $A \mapsto [A, X]$, $[A, Q]$, $[P, A]$, $[Z, A]$ act on PBW basis elements as formal partial differentiations $\partial_p, \partial_z, \partial_x, \partial_q$, respectively:
+\begin{align*}
+  [e(a,b,c,d), X] &= c\,e(a,b,c-1,d), & [e(a,b,c,d), Q] &= d\,e(a,b,c,d-1), \\
+  [P, e(a,b,c,d)] &= a\,e(a-1,b,c,d), & [Z, e(a,b,c,d)] &= b\,e(a,b-1,c,d),
+\end{align*}
+where terms with zero exponent vanish. Suppose $A \in \ker(\varphi)$ has total PBW degree $\le N$. We prove $A = 0$ by induction on~$N$. For $N = 0$, $A = \lambda \cdot 1$ for some $\lambda \in K$; if $\lambda \ne 0$, then $1 = \varphi(\lambda^{-1} A) = 0$ in~$B$, contradicting nontriviality of~$B$, so $\lambda = 0$. For the inductive step from $N$ to $N + 1$, each of the four commutators $[A, X], [A, Q], [P, A], [Z, A]$ lies in $\ker(\varphi)$ and has total PBW degree $\le N$, hence vanishes by the inductive hypothesis. Since $\operatorname{char}(K) = 0$, every nonzero coefficient $c_{a,b,c,d}$ in $A$ satisfies $a = b = c = d = 0$ (otherwise multiplying by the nonzero integer $a, b, c,$ or $d$ in~$K$ would produce a nonzero term in one of the four commutators). Hence $A$ has total degree $0$, reducing to the base case and forcing $A = 0$. Formalized as \leanid{DC2Minimal.WeylA2Param.weylA2_hom_injective}.
+\end{proof}
+
+\begin{theorem}[Localized Involution Obstruction for $A_2(K)$ and $\Frac(A_2(K))$]\label{thm:involution_core}
+Let $K$ be a field of characteristic zero, let $\iota : A_2(K) \hookrightarrow A_2(K)[x^{-1}]$ be the canonical localization embedding, and let $\varphi : A_2(K) \to A_2(K)$ be a $K$-algebra endomorphism. Suppose $\tau : A_2(K)[x^{-1}] \to A_2(K)[x^{-1}]$ is a $K$-algebra endomorphism satisfying
+\begin{equation}\label{eq:tau_hyp}
+  \tau(\iota(\varphi(g))) = \iota(\varphi(g)) \quad \text{for all } g \in \{X, Q, P, Z\}, \qquad \text{and} \qquad \tau(X) = -X.
+\end{equation}
+Then:
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=2.2em]
+  \item For every $a \in A_2(K)$, $\varphi(a) \ne X$; in particular, $\varphi$ is not surjective (\leanid{DC2Minimal.not_surjective_of_localized_involution}).
+  \item Let $D$ be any division ring over~$K$ equipped with a $K$-algebra homomorphism $j : A_2(K)[x^{-1}] \to D$ with $j(X) \ne 0$ and a $K$-algebra endomorphism $\tau_D : D \to D$ satisfying $\tau_D(j(u)) = j(\tau(u))$ for all $u \in A_2(K)[x^{-1}]$. Then the fixed-point locus $D^{\tau_D} := \{u \in D : \tau_D(u) = u\}$ is a division subring of~$D$ (closed under multiplicative inverses) that contains $j(\iota(\im \varphi))$ and strictly excludes $j(X)$ (\leanid{DC2Minimal.skewField_not_surjective_of_involution}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), since both $\tau \circ \iota \circ \varphi$ and $\iota \circ \varphi$ are $K$-algebra homomorphisms $A_2(K) \to A_2(K)[x^{-1}]$ agreeing on the four generators $\{X, Q, P, Z\}$, uniqueness (\leanid{DC2Minimal.WeylA2Param.algHom_ext_gens}) yields $\tau(\iota(\varphi(a))) = \iota(\varphi(a))$ for every $a \in A_2(K)$. If $\varphi(a) = X$ for some $a \in A_2(K)$, then
+\[
+  -X = \tau(X) = \tau(\iota(\varphi(a))) = \iota(\varphi(a)) = X \quad \text{in } A_2(K)[x^{-1}],
+\]
+whence $X + X = 0$. Extracting the coefficient of $e(1, 0, 0, 0)$ gives $1 + 1 = 0$ in~$K$, contradicting $\operatorname{char}(K) = 0$.
+
+For~(ii), let $u \in D^{\tau_D}$ be nonzero. Then $u \cdot \tau_D(u^{-1}) = \tau_D(u)\tau_D(u^{-1}) = \tau_D(u u^{-1}) = \tau_D(1) = 1$; left-multiplying by $u^{-1}$ gives $\tau_D(u^{-1}) = u^{-1}$, so $D^{\tau_D}$ is closed under inverses and forms a division subring of~$D$. By generator extensionality on $A_2(K)$, $j(\iota(\varphi(a))) \in D^{\tau_D}$ for every $a \in A_2(K)$. Yet if $j(X) \in D^{\tau_D}$, then $2 \cdot j(X) = j(X) + \tau_D(j(X)) = j(X) - j(X) = 0$ in~$D$. Because $2$ is a nonzero element of the field~$K$, its image in the division ring~$D$ is nonzero (otherwise $1 = 2^{-1} \cdot 2 = 0$ in~$D$), forcing $j(X) = 0$, contrary to hypothesis.
+\end{proof}
+
+\begin{remark}
+Because $A_2(K)$ is a Noetherian domain, it embeds into its unique Ore skew field of fractions $D = \Frac(A_2(K)) = \Frac(A_2(K)[x^{-1}])$, and every automorphism $\tau \in \Aut_K(A_2(K)[x^{-1}])$ extends uniquely to an automorphism $\tau_D \in \Aut_K(D)$ via $\tau_D(s^{-1}r) = \tau(s)^{-1}\tau(r)$. Theorem~\ref{thm:involution_core}(ii) is formulated directly for an arbitrary division ring extension $(D, j, \tau_D)$, showing that the skew subfield generated by $\im(\hat{\Phi}_K)$ lies strictly inside the index-$2$ fixed division subring $D^{\tau_D} \subsetneq D$.
+\end{remark}
+
+\section{Minimal Quadratic-Momentum Construction and the Localized Involution}\label{sec:construction}
+
+We now describe the algebraic structure of the minimal quadratic-momentum family $(\hat{X}, \hat{Q}, \hat{P}, \hat{Z})$, its exact Weyl-ordered formal-$\hbar$ polynomial quantization, its localized gauge-conjugated involution $\tilde{\tau}$, and the compact $1{,}705$-term quartic companion over $K_\alpha$.
+
+\subsection{Rank-One Quadratic Principal Symbol and Exact Formal-\texorpdfstring{$\hbar$}{hbar} Quantization}\label{subsec:ansatz}
+
+Consider the single-variable Ore-localized base involution $\tau_0 \in \Aut_K(A_2(K)[x^{-1}])$ defined on generators by
+\begin{equation}\label{eq:tau0}
+  \tau_0(x) = -x, \qquad \tau_0(q) = q + \frac{2}{x}, \qquad \tau_0(p) = -p - \frac{2}{x^2} z, \qquad \tau_0(z) = z.
+\end{equation}
+One checks immediately that $\tau_0$ preserves all six canonical Weyl relations~\eqref{eq:weyl_rels} (for instance, $[\tau_0(p), \tau_0(q)] = [-p - 2 x^{-2} z,\, q + 2 x^{-1}] = -(-2 x^{-2}) - 2 x^{-2}(1) = 0$) and satisfies $\tau_0^2 = \mathrm{id}$. Now consider the first-order differential operator (vector field)
+\[
+  V := x^2 p + z \in A_2(K).
+\]
+Under $\tau_0$, we have
+\[
+  \tau_0(V) = (-x)^2 \Bigl(-p - \frac{2}{x^2} z\Bigr) + z = -x^2 p - 2z + z = -(x^2 p + z) = -V.
+\]
+Hence $V$ is $\tau_0$-anti-invariant, whereas its square $V^2$ is $\tau_0$-invariant. Geometrically, this explains why quadratic momentum degree $\deg_{p,z} = 2$ is the exact minimal nonlinear degree supporting a $\tau_0$-invariant (and gauge-conjugated $\tilde{\tau}$-invariant) family of canonical differential operators whose leading symbols are degenerate rank-$1$ quadratics in $(p, z)$.
+
+Every generator $\hat{G} \in \{\hat{X}, \hat{Q}, \hat{P}, \hat{Z}\}$ in our pure-$\Q$ certificate (stored in \filepath{anc/dc2_counterexample_pure_Q.json} and embedded verbatim as cleared-integer coefficient tables in \filepath{lean/PureQCounterexample.lean}) takes the exact formal-$\hbar$ polynomial form (\leanid{DC2Minimal.FormalQuadOp})
+\begin{equation}\label{eq:quad_ansatz}
+  \hat{G}(\hbar) = G_{\mathrm{cl}}(x, q, p, z)
+    + \hbar \bigl(h^{(1)}_p(x, q)\, p + h^{(1)}_z(x, q)\, z + h^{(1)}_0(x, q)\bigr)
+    + \hbar^2 h^{(2)}_0(x, q) \in A_2(\Q[\hbar]),
+\end{equation}
+where the classical ($\hbar = 0$) symbol is a rank-$1$ quadratic in $(p, z)$ along $V = x^2 p + z$:
+\begin{equation}\label{eq:classical_symbol}
+  G_{\mathrm{cl}}(x, q, p, z) = q_0(x, q) \bigl(x^4 p^2 + 2 x^2 p z + z^2\bigr) + L_p(x, q)\, p + L_z(x, q)\, z + C(x, q),
+\end{equation}
+with $q_0, L_p, L_z, C \in \Q[x, q]$, and the exact quantum corrections are completely determined by $(q_0, L_p, L_z)$ via the closed-form identities
+\begin{align}
+  h^{(1)}_p(x, q) &= \partial_x\bigl(x^4 q_0(x, q)\bigr) + \partial_q\bigl(x^2 q_0(x, q)\bigr), \label{eq:h1p} \\
+  h^{(1)}_z(x, q) &= \partial_x\bigl(x^2 q_0(x, q)\bigr) + \partial_q\bigl(q_0(x, q)\bigr), \label{eq:h1z} \\
+  h^{(1)}_0(x, q) &= \frac{1}{2}\bigl(\partial_x L_p(x, q) + \partial_q L_z(x, q)\bigr), \label{eq:h10} \\
+  h^{(2)}_0(x, q) &= \frac{153}{4}\, x^2 q_0(x, q). \label{eq:h20}
+\end{align}
+To understand~\eqref{eq:h1p}--\eqref{eq:h10} structurally, recall that symmetric (Weyl/midpoint) quantization maps a classical linear momentum term $L_p p + L_z z$ to $\tfrac{1}{2}(L_p p + p L_p + L_z z + z L_z) = L_p p + L_z z + \tfrac{\hbar}{2}(\partial_x L_p + \partial_q L_z)$ (recovering~\eqref{eq:h10} exactly), and shifts normal-ordered quadratic terms $c_{20} p^2 + c_{11} p z + c_{02} z^2$ at order~$O(\hbar)$ by $(\partial_x c_{20} + \tfrac{1}{2}\partial_q c_{11})p + (\tfrac{1}{2}\partial_x c_{11} + \partial_q c_{02})z$, which for $c_{20} = x^4 q_0$, $c_{11} = 2 x^2 q_0$, $c_{02} = q_0$ reproduces~\eqref{eq:h1p}--\eqref{eq:h1z} identically! At order $O(\hbar^2)$, replacing the pure symmetric-ordering second-derivative correction with the single universal scalar term~\eqref{eq:h20} proportional to $x^2 q_0(x, q)$ with exact rational constant $\tfrac{153}{4}$ eliminates all higher-order quantum obstructions, so that all six canonical commutator residuals ($[\hat{P}, \hat{X}] - \hbar$, $[\hat{Z}, \hat{Q}] - \hbar$, and the four vanishing brackets) vanish identically at \emph{every} power $\hbar^0, \hbar^1, \hbar^2, \hbar^3, \hbar^4$ in $A_2(\Q[\hbar])$.
+
+In the raw geometric basis $(\hat{F}_0, \hat{F}_1, \hat{F}_2, \hat{F}_3)$ of \filepath{anc/dc2_counterexample_pure_Q.json} (constructed over~$\Q$ at the rational contracted-cuspidal Legendrian moduli $a_1 = -\frac{276}{109}$ and $b_4 = -\frac{1541948400}{1815072251}$), the two nonzero commutators are $[\hat{F}_0, \hat{F}_3] = \omega_{03} = \frac{135}{4}$ and $[\hat{F}_1, \hat{F}_2] = \omega_{12} = -\frac{27}{4}$. Rescaling to canonical generators by
+\begin{equation}\label{eq:scaling}
+  \hat{X} := \frac{4}{135}\hat{F}_3, \qquad \hat{Q} := -\frac{4}{27}\hat{F}_2, \qquad \hat{P} := \hat{F}_0, \qquad \hat{Z} := \hat{F}_1
+\end{equation}
+yields exact canonical commutators $[\hat{P}, \hat{X}] = \hbar$ and $[\hat{Z}, \hat{Q}] = \hbar$ in $A_2(\Q[\hbar])$, and $[\hat{P}, \hat{X}] = [\hat{Z}, \hat{Q}] = 1$ at $\hbar = 1$ in $A_2(\Q)$.
+
+Table~\ref{tab:pbw_anatomy} gives the exact PBW support breakdown across all six momentum slots $(c, d)$ ($c + d \le 2$), maximum coordinate degrees, total degrees, and cleared integer denominator digit lengths for the pure-$\Q$ certificate, alongside the exact term counts and total degrees of the compact $\Q(\alpha)$ certificate. Notice that in each generator the three quadratic slots $(2,0)$, $(1,1)$, $(0,2)$ have identical support cardinalities ($21, 35, 65, 43$, respectively), reflecting the rank-$1$ factorization $q_0(x,q)(x^4 p^2 + 2x^2 pz + z^2)$.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact PBW monomial anatomy of the pure-$\Q$ ($2{,}032$-term) and compact $\Q(\alpha)$ ($1{,}705$-term) counterexamples. Every generator has $\deg_{p,z} = 2$ and $\deg_x \le 14$.}\label{tab:pbw_anatomy}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrrrrrrc@{}}
+\toprule
+& \multicolumn{6}{c}{Pure-$\Q$ PBW slot counts $(c, d)$} & \multicolumn{4}{c}{Pure-$\Q$ invariants} & \multicolumn{2}{c}{$\Q(\alpha)$} \\
+\cmidrule(lr){2-7}\cmidrule(lr){8-11}\cmidrule(lr){12-13}
+Gen. & $(2,0)$ & $(1,1)$ & $(0,2)$ & $(1,0)$ & $(0,1)$ & $(0,0)$ & Terms & $\deg_q$ & $\deg_{\mathrm{tot}}$ & Den.\ LCM & Terms & $\deg_{\mathrm{tot}}$ \\
+\midrule
+$\hat{X}$ & $21$ & $21$ & $21$ & $66$ & $65$ & $130$ & $324$ & $17$ & $27$ & $112$ digits & $306$ & $27$ \\
+$\hat{Q}$ & $35$ & $35$ & $35$ & $94$ & $94$ & $170$ & $463$ & $19$ & $29$ & $116$ digits & $433$ & $29$ \\
+$\hat{P}$ & $65$ & $65$ & $65$ & $145$ & $142$ & $225$ & $707$ & $22$ & $32$ & $133$ digits & $545$ & $32$ \\
+$\hat{Z}$ & $43$ & $43$ & $43$ & $109$ & $109$ & $191$ & $538$ & $20$ & $30$ & $124$ digits & $421$ & $30$ \\
+\midrule
+Total / Max & $164$ & $164$ & $164$ & $414$ & $410$ & $716$ & $\mathbf{2{,}032}$ & $22$ & $\mathbf{32}$ & $140$d overall & $\mathbf{1{,}705}$ & $\mathbf{32}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The Single-Variable Ore-Localized Order-2 Involution \texorpdfstring{$\tilde{\tau}$}{tilde-tau}}\label{subsec:tildetau}
+
+In the pure-$\Q$ certificate, the non-surjectivity witness is the $K$-algebra automorphism $\tilde{\tau} \in \Aut_K(A_2(K)[x^{-1}])$ defined by
+\begin{equation}\label{eq:tildetau_def}
+  \tilde{\tau}(x) = -x, \qquad \tilde{\tau}(q) = q + \frac{2}{x}, \qquad \tilde{\tau}(p) = -p - \frac{2}{x^2} z + A_p(x, q), \qquad \tilde{\tau}(z) = z + A_z(x, q),
+\end{equation}
+with $\tilde{\tau}(x^{-1}) = -x^{-1}$. The Laurent shifts $A_p, A_z \in \Q[x^{-1}, q]$ have poles \emph{only} at $x = 0$ (strictly zero negative powers of~$q$ and no extra denominator polynomials):
+\begin{itemize}[leftmargin=2em]
+  \item $A_p(x, q)$ has exactly $22$ nonzero terms with $x$-exponents in $[-8, -2]$ and $q$-exponents in $[0, 6]$;
+  \item $A_z(x, q)$ has exactly $21$ nonzero terms with $x$-exponents in $[-6, -1]$ and $q$-exponents in $[0, 5]$;
+  \item Both arise from a single $28$-term Laurent gauge potential $H(x, q) \in \Q[x^{-1}, q]$ ($x$-exponents in $[-7, -1]$, $q$-exponents in $[0, 6]$) satisfying exact $\tau_0$-anti-invariance $H(-x, q + 2/x) = -H(x, q)$ via
+  \begin{equation}\label{eq:gauge_H}
+    A_p = -\partial_x H - \frac{2}{x^2}\partial_q H, \qquad A_z = \partial_q H.
+  \end{equation}
+\end{itemize}
+Algebraically,~\eqref{eq:gauge_H} together with $\tau_0(H) = -H$ realizes $\tilde{\tau}$ as the exact formal gauge conjugation
+\[
+  \tilde{\tau} = e^{-H/2} \circ \tau_0 \circ e^{H/2}.
+\]
+Indeed, since $[H, p] = -\partial_x H$ and $[H, z] = -\partial_q H$, conjugation by $e^{\pm H/2}$ acts as $e^{H/2} z e^{-H/2} = z - \tfrac{1}{2}\partial_q H$ and $e^{H/2} p e^{-H/2} = p - \tfrac{1}{2}\partial_x H$. Differentiating $H(-x, q + 2/x) = -H(x, q)$ gives $(\partial_q H)(-x, q + 2/x) = -\partial_q H(x, q)$ and $(\partial_x H)(-x, q + 2/x) = \partial_x H(x, q) + \tfrac{2}{x^2}\partial_q H(x, q)$, whence
+\begin{align*}
+  e^{-H/2} \tau_0\bigl(e^{H/2} z e^{-H/2}\bigr) e^{H/2}
+    &= e^{-H/2}\Bigl(z + \frac{1}{2}\partial_q H\Bigr)e^{H/2} = z + \partial_q H = z + A_z, \\
+  e^{-H/2} \tau_0\bigl(e^{H/2} p e^{-H/2}\bigr) e^{H/2}
+    &= e^{-H/2}\Bigl(-p - \frac{2}{x^2} z - \frac{1}{2}\partial_x H - \frac{1}{x^2}\partial_q H\Bigr)e^{H/2} \\
+    &= -p - \frac{2}{x^2} z - \partial_x H - \frac{2}{x^2}\partial_q H = -p - \frac{2}{x^2} z + A_p.
+\end{align*}
+Crucially, because $H$ has no $\hbar$-dependence, the exact same formulas~\eqref{eq:tildetau_def} define a canonical automorphism of $A_2(K)[x^{-1}]$ at $\hbar = 1$ \emph{and} a rational symplectic involution $\tilde{\tau}_{\mathrm{cl}}$ of $K[x, x^{-1}, q, p, z]$ at $\hbar = 0$.
+
+Clearing denominators by the single $43$-digit integer
+\[
+  D_\tau := 2973954218164071804483777039301273921652480
+\]
+(\leanid{DC2Minimal.D_tau_Q}), we write
+\begin{equation}\label{eq:Ap_Az_cleared}
+  A_p(x, q) = \frac{1}{D_\tau x^8} \tilde{A}_p(x, q), \qquad A_z(x, q) = \frac{1}{D_\tau x^6} \tilde{A}_z(x, q),
+\end{equation}
+with bivariate integer polynomials $\tilde{A}_p, \tilde{A}_z \in \Z[x, q]$ of degrees $\deg_x(\tilde{A}_p) \le 6$, $\deg_q(\tilde{A}_p) \le 6$, $\deg_x(\tilde{A}_z) \le 5$, $\deg_q(\tilde{A}_z) \le 5$ (\leanid{DC2Minimal.TildeTauData}).
+
+\begin{proposition}[Exact Polynomial Criteria for $\tilde{\tau}$]\label{prop:tildetau_criteria}
+Let $\tilde{A}_p, \tilde{A}_z \in \Z[x, q]$ and $D_\tau \in \Z \setminus \{0\}$ define $A_p, A_z$ via~\eqref{eq:Ap_Az_cleared}, and define the projective shift operator $\mathcal{T}_N : \Z[x, q] \to \Z[x, q]$ on polynomials with $\deg_q(f) \le N$ by
+\begin{equation}\label{eq:projective_shift}
+  (\mathcal{T}_N f)(x, q) := x^N f\Bigl(-x,\, q + \frac{2}{x}\Bigr) \in \Z[x, q].
+\end{equation}
+Then:
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=2.2em]
+  \item \textup{(Weyl relations)} The elements $(\tilde{\tau}(x), \tilde{\tau}(q), \tilde{\tau}(p), \tilde{\tau}(z))$ satisfy all six canonical Weyl relations in $A_2(\Q)[x^{-1}]$ if and only if
+  \begin{equation}\label{eq:tau_weyl_poly}
+    x^2 \partial_x \tilde{A}_z - 6 x \tilde{A}_z + 2 \partial_q \tilde{A}_z + \partial_q \tilde{A}_p = 0 \quad \text{in } \Z[x, q].
+  \end{equation}
+  \item \textup{(Order-$2$ involutivity)} Assuming~\eqref{eq:tau_weyl_poly}, the induced $\Q$-algebra endomorphism $\tilde{\tau}$ of $A_2(\Q)[x^{-1}]$ satisfies $\tilde{\tau}^2 = \mathrm{id}$ if and only if
+  \begin{equation}\label{eq:tau_invol_poly}
+    x^5 \tilde{A}_z + \mathcal{T}_5(\tilde{A}_z) = 0 \qquad \text{and} \qquad \mathcal{T}_6(\tilde{A}_p) - x^6 \tilde{A}_p - 2 x^6 \tilde{A}_z = 0 \quad \text{in } \Z[x, q].
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Five of the six Weyl relations of~\eqref{eq:tildetau_def} hold identically for arbitrary $A_p, A_z \in \Q[x^{-1}, q]$ because $A_p, A_z$ commute with $x$ and $q$, and $\tau_0$ already satisfies all six Weyl relations. The single remaining commutator is
+\[
+  [\tilde{\tau}(p), \tilde{\tau}(z)]
+  = \Bigl[-p - \frac{2}{x^2} z + A_p,\; z + A_z\Bigr]
+  = -\partial_x A_z - \frac{2}{x^2}\partial_q A_z - \partial_q A_p.
+\]
+Using $\partial_x(x^{-6}\tilde{A}_z) = x^{-6}\partial_x \tilde{A}_z - 6 x^{-7}\tilde{A}_z$ and clearing $-D_\tau x^8$ shows that $[\tilde{\tau}(p), \tilde{\tau}(z)] = 0$ is equivalent to~\eqref{eq:tau_weyl_poly}.
+
+For~(ii), $\tilde{\tau}^2(x) = -(-x) = x$ and $\tilde{\tau}^2(q) = (q + 2/x) + 2/(-x) = q$ hold identically. On~$z$,
+\[
+  \tilde{\tau}^2(z) = \tilde{\tau}(z) + A_z(-x, q + 2/x) = z + \frac{\tilde{A}_z(x, q)}{D_\tau x^6} + \frac{\mathcal{T}_5(\tilde{A}_z)(x, q)}{D_\tau (-x)^6 x^5},
+\]
+so $\tilde{\tau}^2(z) = z$ is equivalent to $x^5 \tilde{A}_z + \mathcal{T}_5(\tilde{A}_z) = 0$. Similarly, on~$p$,
+\[
+  \tilde{\tau}^2(p) = -\tilde{\tau}(p) - \frac{2}{(-x)^2}\tilde{\tau}(z) + A_p(-x, q + 2/x)
+  = p - \frac{\tilde{A}_p(x, q)}{D_\tau x^8} - \frac{2\tilde{A}_z(x, q)}{D_\tau x^8} + \frac{\mathcal{T}_6(\tilde{A}_p)(x, q)}{D_\tau (-x)^8 x^6},
+\]
+so $\tilde{\tau}^2(p) = p$ is equivalent to $\mathcal{T}_6(\tilde{A}_p) - x^6 \tilde{A}_p - 2 x^6 \tilde{A}_z = 0$. Formalized in Lean~4 as \leanid{DC2Minimal.TildeTauData.weylRelations_of_kron} and \leanid{DC2Minimal.TildeTauData.involutive_of_kron}.
+\end{proof}
+
+\subsection{Compact \texorpdfstring{$1{,}705$}{1,705}-Term Companion over the Quartic Field \texorpdfstring{$K_\alpha$}{K\_alpha}}\label{subsec:qalpha}
+
+Passing from $\Q$ to the quartic number field $K_\alpha = \Q[t]/(M(t))$ defined by~\eqref{eq:minpoly} eliminates $327$ additional PBW monomials while leaving every degree invariant and the localized involution mechanism intact.
+
+\begin{proof}[Proof of Theorem~\ref{thm:compact_qalpha}]
+First, $M(t) = 21789 t^4 + 5688 t^3 + 1036 t^2 + 352 t + 1024$ satisfies $21789 \equiv 5 \not\equiv 0 \pmod{7}$, so its reduction modulo~$7$ is the quartic polynomial
+\[
+  \overline{M}(t) = 5 t^4 + 4 t^3 + 2 t + 2 \in \F_7[t].
+\]
+Exact polynomial arithmetic over $\F_7$ (verified in \filepath{anc/verify_dc2_counterexamples.py}) certifies that $\gcd(\overline{M}(t), t^7 - t) = 1$, $\gcd(\overline{M}(t), t^{49} - t) = 1$, and $\overline{M}(t) \mid (t^{7^4} - t)$ in $\F_7[t]$. Hence $\overline{M}$ has no linear or quadratic factors in $\F_7[t]$ and is irreducible over~$\F_7$; since $7 \nmid \operatorname{lc}(M)$, Gauss's lemma implies that $M(t)$ is irreducible over~$\Q$, so $K_\alpha = \Q(\alpha)$ is a characteristic-zero field of degree~$4$ over~$\Q$.
+
+In \filepath{anc/dc2_counterexample_compact_Qalpha.json}, each PBW coefficient is encoded as an exact $4$-tuple in the power basis $(1, \alpha, \alpha^2, \alpha^3)$ over~$\Q$. Exact division-free arithmetic in $\Z[\alpha]$ (scaling each field multiplication by $L^3 = 21789^3$ before reducing modulo~$M$) confirms:
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=2.2em]
+  \item strict membership of all $1{,}705$ monomials in $\N^4$, with counts $(306, 433, 545, 421)$, momentum degrees $(2, 2, 2, 2)$, and total degrees $(27, 29, 32, 30)$;
+  \item all six canonical PBW Weyl commutators in $A_2(K_\alpha)$;
+  \item the single-variable localized involution $\tilde{\tau}_\alpha \in \Aut_{K_\alpha}(A_2(K_\alpha)[x^{-1}])$ with $22$ terms in $A_p$ (pole order $x^{-8}$, zero $q^{-1}$ poles) and $21$ terms in $A_z$ (pole order $x^{-6}$, zero $q^{-1}$ poles), satisfying all six Weyl relations, $\tilde{\tau}_\alpha^2 = \mathrm{id}$, and $\tilde{\tau}_\alpha(\iota(\hat{G}_\alpha)) = \iota(\hat{G}_\alpha)$ for all four generators.
+\end{enumerate}
+Applying Theorems~\ref{thm:injectivity} and~\ref{thm:involution_core} over $K_\alpha$ proves that $\hat{\Phi}_\alpha$ is a proper self-embedding of $A_2(K_\alpha)$ that is non-birational in $\Frac(A_2(K_\alpha))$.
+\end{proof}
+
+\section{Exact Bivariate Kronecker Unicity and 4-Point Formal-\texorpdfstring{$\hbar$}{hbar} Verification Bridge}\label{sec:kronecker}
+
+A direct sparse PBW expansion of the six commutators $[\hat{G}_r, \hat{G}_s]$ of our pure-$\Q$ counterexample entails multiplying $12$ ordered pairs containing $3{,}020{,}386$ monomial pairs with $112$--$133$-digit rational denominators. While this executes in $3.3$ seconds in Python, reducing millions of linked-list PBW insertions inside a dependent type-theory kernel without trusting a compiled-code escape hatch (\code{native\_decide}) would exhaust kernel memory and heartbeat limits.
+
+To achieve \emph{100\% pure-kernel verification with zero \code{native\_decide} and zero probabilistic or modular-arithmetic assumptions}, we develop and formally prove an exact integer bivariate Kronecker evaluation bridge coupled with $4$-point Vandermonde formal-$\hbar$ interpolation.
+
+\subsection{Exact Univariate and Bivariate Kronecker Unicity}\label{subsec:kron_unicity}
+
+\begin{lemma}[Univariate Kronecker Unicity]\label{lem:kron1}
+Let $f \in \Z[T]$ and let $B > 0$ be a positive integer. If $2 |f_i| < B$ for every coefficient $f_i$ of~$f$ and $f(B) = 0$, then $f = 0$.
+\end{lemma}
+
+\begin{proof}
+We proceed by induction on $\deg(f)$. If $\deg(f) = 0$, $f$ is constant and $f(B) = 0$ forces $f = 0$. Otherwise write $f(T) = c_0 + T g(T)$ with $c_0 \in \Z$ and $\deg(g) < \deg(f)$. Then $c_0 + B g(B) = f(B) = 0$, so $B \mid c_0$. Writing $c_0 = B k$ with $k \in \Z$, the hypothesis $2 B |k| = 2 |c_0| < B$ forces $k = 0$, hence $c_0 = 0$. Since $B > 0$, $B g(B) = 0$ gives $g(B) = 0$, so $g = 0$ by the inductive hypothesis and therefore $f = 0$. Formalized as \leanid{DC2Minimal.poly_eq_zero_of_eval_eq_zero}.
+\end{proof}
+
+\begin{theorem}[Bivariate Kronecker Unicity]\label{thm:kron2}
+Let $P \in \Z[x, q]$, and let $D_q \in \N$ and $M \in \N_{>0}$ satisfy $\deg_q(P) \le D_q$ and $|c_{a,b}| < M$ for every coefficient $c_{a,b}$ of $x^a q^b$ in~$P$. Set
+\[
+  B_q := 2M, \qquad B_x := B_q^{D_q + 1} = (2M)^{D_q + 1}.
+\]
+If $P(B_x, B_q) = 0$, then $P = 0$ identically in $\Z[x, q]$.
+\end{theorem}
+
+\begin{proof}
+Write $P(x, q) = \sum_a s_a(q)\, x^a$ with $s_a(q) = \sum_{j=0}^{D_q} c_{a,j} q^j$ in $\Z[q]$, and define the univariate specialization $Q(x) := P(x, B_q) = \sum_a s_a(B_q)\, x^a$ in $\Z[x]$. For every $a \in \N$, each coefficient satisfies $|c_{a,j}| \le M - 1$, so by \leanid{DC2Minimal.geom_sum_kronecker_bound},
+\[
+  2 |s_a(B_q)| \le 2 \sum_{j=0}^{D_q} (M - 1)(2M)^j
+  = 2(M - 1) \frac{(2M)^{D_q + 1} - 1}{2M - 1}
+  < (2M)^{D_q + 1} = B_x.
+\]
+Since $Q(B_x) = P(B_x, B_q) = 0$, Lemma~\ref{lem:kron1} yields $Q = 0$ in $\Z[x]$, meaning $s_a(B_q) = 0$ for every $a \in \N$. For each fixed~$a$, every coefficient of $s_a$ satisfies $2|c_{a,j}| < 2M = B_q$, so a second application of Lemma~\ref{lem:kron1} yields $s_a = 0$ in $\Z[q]$. Thus $c_{a,j} = 0$ for all $(a, j)$, i.e., $P = 0$. Formalized as \leanid{DC2Minimal.mvPoly2_eq_zero_of_eval_eq_zero}.
+\end{proof}
+
+In \filepath{lean/KroneckerBridge.lean}, we instantiate Theorem~\ref{thm:kron2} at a single global Kronecker evaluation point constructed via structurally recursive powers (\leanid{DC2Minimal.natPowNat}, \leanid{DC2Minimal.intPowNat}) so Lean's kernel reduces them with zero exponent-threshold warnings:
+\begin{equation}\label{eq:kron_params}
+  M := 2^{1000}, \qquad B_q := 2^{1001}, \qquad D_q := 46, \qquad B_x := (2^{1001})^{47} = 2^{47047}.
+\end{equation}
+To verify the coefficient-size hypothesis of Theorem~\ref{thm:kron2} algebraically for composite polynomial expressions, we use the submultiplicative $\ell^1$-norm $\|P\|_1 := \sum_{a,b} |c_{a,b}|$ (\leanid{DC2Minimal.l1Norm}), satisfying $|c_{a,b}| \le \|P\|_1$, $\|P \pm Q\|_1 \le \|P\|_1 + \|Q\|_1$, and $\|PQ\|_1 \le \|P\|_1 \|Q\|_1$. Every individual base polynomial slot of $\hat{X}, \hat{Q}, \hat{P}, \hat{Z}$ (together with its first and second partial derivatives) has $\deg_q \le 22$ and $\ell^1$-norm strictly below $2^{480}$, while the target constant $|\omega h D_A D_B| < 2^{960}$ for $|h| \le 2$; consequently every commutator slot has $\deg_q \le 44 \le 46 = D_q$ and $\ell^1$-norm bounded by $200 \cdot 2^{960} + 2^{960} < 2^{40} \cdot 2^{960} = 2^{1000} = M$ (\leanid{DC2Minimal.comm_slot_bound_lt_KRON_M}). Similarly, every $\tilde{\tau}$ identity uses cleared polynomials bounded by $2^{180}$ (\leanid{DC2Minimal.pow2_180_mul_lt_KRON_M}).
+
+\subsection{Closed 15-Slot Quadratic Product, 10-Slot Commutator, and 2-Jet Caching}\label{subsec:quad_product}
+
+Let $A, B \in A_2(\Z; \hbar)$ be arbitrary momentum-degree-$\le 2$ operators written in normal-ordered form as
+\[
+  A = a_{20} P^2 + a_{11} PZ + a_{02} Z^2 + a_{10} P + a_{01} Z + a_{00}, \qquad
+  B = b_{20} P^2 + b_{11} PZ + b_{02} Z^2 + b_{10} P + b_{01} Z + b_{00},
+\]
+with $a_{cd}, b_{cd} \in \Z[x, q]$ (\leanid{DC2Minimal.MvQuadOp}). Using the PBW Leibniz rules $P f = f P + \hbar \partial_x f$ and $Z f = f Z + \hbar \partial_q f$ (\leanid{DC2Minimal.P_mul_mvToWeyl}, \leanid{DC2Minimal.Z_mul_mvToWeyl}) repeatedly, the product $AB$ expands uniquely across the $15$ normal-ordered momentum slots $(c, d)$ with $c + d \le 4$:
+\begin{equation}\label{eq:prod15}
+  A B = \sum_{c + d \le 4} p_{c,d}(\hbar; A, B)\, P^c Z^d \qquad (\leanid{DC2Minimal.MvQuadOp.toWeyl_mul}).
+\end{equation}
+Explicitly, the five top-order slots are purely commutative products
+\[
+  p_{40} = a_{20} b_{20}, \quad p_{31} = a_{20} b_{11} + a_{11} b_{20}, \quad p_{22} = a_{20} b_{02} + a_{11} b_{11} + a_{02} b_{20},
+\]
+\[
+  p_{13} = a_{11} b_{02} + a_{02} b_{11}, \quad p_{04} = a_{02} b_{02},
+\]
+which are symmetric in $(A, B)$ and therefore cancel \emph{identically} in the commutator $[A, B] = AB - BA$. The remaining ten slots of $AB$ depend solely on the six coefficient polynomials of $A$ and the $2$-jets $(b_{cd}, \partial_x b_{cd}, \partial_q b_{cd}, \partial_{xx} b_{cd}, \partial_{xq} b_{cd}, \partial_{qq} b_{cd})$ of~$B$; for example, at order~$3$ and order~$0$:
+\begin{align*}
+  p_{30}(\hbar; A, B) &= a_{20} b_{10} + a_{10} b_{20} + 2\hbar\, a_{20}\partial_x b_{20} + \hbar\, a_{11}\partial_q b_{20}, \\
+  p_{21}(\hbar; A, B) &= a_{20} b_{01} + a_{11} b_{10} + a_{10} b_{11} + a_{01} b_{20} + 2\hbar\, a_{20}\partial_x b_{11} + \hbar\, a_{11}(\partial_x b_{20} + \partial_q b_{11}) + 2\hbar\, a_{02}\partial_q b_{20}, \\
+  p_{00}(\hbar; A, B) &= a_{00} b_{00} + \hbar\bigl(a_{10}\partial_x b_{00} + a_{01}\partial_q b_{00}\bigr) + \hbar^2\bigl(a_{20}\partial_{xx} b_{00} + a_{11}\partial_{xq} b_{00} + a_{02}\partial_{qq} b_{00}\bigr),
+\end{align*}
+with analogous exact expressions for $p_{12}, p_{03}, p_{20}, p_{11}, p_{02}, p_{10}, p_{01}$. Consequently, setting $c_{cd}(\hbar; A, B) := p_{cd}(\hbar; A, B) - p_{cd}(\hbar; B, A)$ for $1 \le c + d \le 3$ and $c_{00}(\hbar; A, B, t) := p_{00}(\hbar; A, B) - p_{00}(\hbar; B, A) - t$, the operator identity $[A, B] = t$ in $A_2(\Z; \hbar)$ follows from the simultaneous vanishing of these $10$ bivariate polynomials (\leanid{DC2Minimal.MvQuadOp.comm_eq_of_slots_zero}).
+
+Evaluating the $2$-jet (\leanid{DC2Minimal.SlotJet}) of each base polynomial of $\hat{X}, \hat{Q}, \hat{P}, \hat{Z}$ \emph{once} at $(B_x, B_q)$ via nested Horner evaluation (\leanid{DC2Minimal.bpolyEval}) caches all four operator jets (\code{jetX}, \code{jetQ}, \code{jetP}, \code{jetZ}). Each commutator check $[A(h), B(h)] = \omega h D_A D_B$ at an integer $h$ then reduces to evaluating the $10$ algebraic formulas on cached integers, and Theorem~\ref{thm:kron2} converts those $10$ integer zero-checks into an exact proof in $A_2(\Z; h)$ (\leanid{DC2Minimal.MvQuadOp.comm_eq_of_kron}, \leanid{DC2Minimal.formalQuadOp_comm_of_kron}).
+
+\subsection{4-Point Formal-\texorpdfstring{$\hbar$}{hbar} Interpolation and Projective \texorpdfstring{$\tilde{\tau}$}{tilde-tau}-Invariance Bridge}\label{subsec:formal_hbar}
+
+To lift integer specializations of~$\hbar$ to an \emph{all-orders polynomial identity} in $A_2(\Q[\hbar])$, we use the following $4$-point Vandermonde theorem.
+
+\begin{theorem}[4-Point Formal-$\hbar$ Commutator Interpolation]\label{thm:four_point}
+Let $A(\hbar), B(\hbar) \in A_2(\Q[\hbar])$ be formal-$\hbar$ quadratic-momentum operators of the form~\eqref{eq:quad_ansatz} (so every PBW monomial $x^a q^b p^c z^d \hbar^e$ occurring in $A(\hbar)$ or $B(\hbar)$ has weighted degree $c + d + e \le 2$), and let $\omega \in \Q$. Suppose that at the four integer specializations $h \in \{1, -1, 2, -2\}$,
+\[
+  [A(h), B(h)] = \omega h \quad \text{in } A_2(\Q; h).
+\]
+Then $[A(\hbar), B(\hbar)] = \omega \hbar$ identically in $A_2(\Q[\hbar])$, and in particular $[A(1), B(1)] = \omega$ in the canonical Weyl algebra $A_2(\Q)$.
+\end{theorem}
+
+\begin{proof}
+Set $F(\hbar) := [A(\hbar), B(\hbar)] - \omega \hbar \in A_2(\Q[\hbar])$. Under the PBW multiplication law~\eqref{eq:pbw_mul}, contracting $k$ factors of $p$ with $x$ and $l$ factors of $z$ with $q$ lowers $c + d$ by $k + l$ while raising the $\hbar$-exponent $e$ by $k + l$, preserving the weight $c + d + e$. Thus the weighted degree of $A(\hbar) B(\hbar)$ and $B(\hbar) A(\hbar)$ is at most $2 + 2 = 4$, and the same holds for $F(\hbar)$ (\leanid{DC2Minimal.weightedDegLe_mul}). In particular, for every PBW monomial $m \in \N^4$, the $\hbar$-polynomial coefficient $p_m(\hbar) \in \Q[\hbar]$ of $m$ in $F(\hbar)$ has degree at most~$4$.
+
+At $h = 0$, the specialized algebra $A_2(\Q; 0)$ is commutative (\leanid{DC2Minimal.weylA2Param_zero_comm}), so $F(0) = [A(0), B(0)] - 0 = 0$ automatically, giving $p_m(0) = 0$. By hypothesis, $p_m(h) = 0$ also at $h \in \{1, -1, 2, -2\}$. Thus $p_m(\hbar) = \hbar(c_1 + c_2 \hbar + c_3 \hbar^2 + c_4 \hbar^3)$ vanishes at the four nonzero integers $1, -1, 2, -2$, whose $4 \times 4$ Vandermonde determinant is nonzero, forcing $c_1 = c_2 = c_3 = c_4 = 0$ and hence $p_m = 0$ identically (\leanid{DC2Minimal.poly_eq_zero_of_eval_four}). Therefore $F(\hbar) = 0$ in $A_2(\Q[\hbar])$, and applying the evaluation homomorphism $\hbar \mapsto 1$ (\leanid{DC2Minimal.evalFormalAt}) gives $[A(1), B(1)] = \omega$ in $A_2(\Q)$. Formalized as \leanid{DC2Minimal.formalQuadOp_comm_formal_Q} and \leanid{DC2Minimal.formalQuadOp_comm_canonical_Q}.
+\end{proof}
+
+Similarly, to verify $\tilde{\tau}(\iota(G)) = \iota(G)$ in $A_2(\Q)[x^{-1}]$ for any cleared-integer quadratic-momentum operator $G$ of $q$-degree $\le 22$ with $\hbar = 1$ polynomial slots $(a_{20}, a_{11}, a_{02}, a_{10}, a_{01}, a_{00}) \in \Z[x, q]^6$, we apply the projective shift operator $\mathcal{T}_{22}$ of~\eqref{eq:projective_shift} (implemented in linear time by the Horner evaluator \leanid{DC2Minimal.bpolyEvalT} without constructing intermediate expanded polynomials!). Write $\tilde{a}_{cd} := \mathcal{T}_{22}(a_{cd})$ and set
+\begin{align*}
+  \gamma_{20} &:= -D_\tau\bigl(x^8 \partial_x \tilde{A}_p - 8 x^7 \tilde{A}_p\bigr) - 2 D_\tau x^6 \partial_q \tilde{A}_p + \tilde{A}_p^2, \\
+  \gamma_{11} &:= -D_\tau\bigl(x^{10} \partial_x \tilde{A}_z - 6 x^9 \tilde{A}_z\bigr) - 2 D_\tau x^8 \partial_q \tilde{A}_z + x^2 \tilde{A}_p \tilde{A}_z, \\
+  \gamma_{02} &:= D_\tau x^{10} \partial_q \tilde{A}_z + x^4 \tilde{A}_z^2,
+\end{align*}
+which capture the exact normal-ordered constant ($p^0 z^0$) parts of $\tilde{\tau}(p)^2$, $\tilde{\tau}(p)\tilde{\tau}(z)$, and $\tilde{\tau}(z)^2$ after clearing $D_\tau^2 x^{16}$. Normal-ordering $\tilde{\tau}(\iota(G)) - \iota(G)$ across the six momentum slots $(2,0), (1,1), (0,2), (1,0), (0,1), (0,0)$ reduces $\tilde{\tau}(\iota(G)) = \iota(G)$ to the six exact bivariate polynomial identities (\leanid{DC2Minimal.TildeTauData.checkFixesOp}):
+\begin{align*}
+  s_{20} &:= \tilde{a}_{20} - x^{22} a_{20} = 0, \\
+  s_{11} &:= 4 \tilde{a}_{20} - x^2 \tilde{a}_{11} - x^{24} a_{11} = 0, \\
+  s_{02} &:= 4 \tilde{a}_{20} - 2 x^2 \tilde{a}_{11} + x^4 \tilde{a}_{02} - x^{26} a_{02} = 0, \\
+  s_{10} &:= -2 \tilde{A}_p \tilde{a}_{20} - x^2 \tilde{A}_z \tilde{a}_{11} - D_\tau x^8 \tilde{a}_{10} - D_\tau x^{30} a_{10} = 0, \\
+  s_{01} &:= (-4 D_\tau x^7 - 4 \tilde{A}_p) \tilde{a}_{20} + x^2(\tilde{A}_p - 2 \tilde{A}_z) \tilde{a}_{11} + 2 x^4 \tilde{A}_z \tilde{a}_{02} - 2 D_\tau x^8 \tilde{a}_{10} + D_\tau x^{10} \tilde{a}_{01} - D_\tau x^{32} a_{01} = 0, \\
+  s_{00} &:= \gamma_{20} \tilde{a}_{20} + \gamma_{11} \tilde{a}_{11} + \gamma_{02} \tilde{a}_{02} + D_\tau x^8 \tilde{A}_p \tilde{a}_{10} + D_\tau x^{10} \tilde{A}_z \tilde{a}_{01} + D_\tau^2 x^{16} \tilde{a}_{00} - D_\tau^2 x^{38} a_{00} = 0.
+\end{align*}
+By Theorem~\ref{thm:kron2}, verifying that $s_{20}, s_{11}, s_{02}, s_{10}, s_{01}, s_{00}$ vanish at $(B_x, B_q)$ proves $\tilde{\tau}(\iota(G)) = \iota(G)$ identically in $A_2(\Q)[x^{-1}]$ (\leanid{DC2Minimal.TildeTauData.fixes_formalQuadOp_of_kron}).
+
+\begin{proof}[Proof of Theorem~\ref{thm:main_dc2}]
+In \filepath{lean/PureQCounterexample.lean}, all $6 \times 4 = 24$ Kronecker commutator checks across the six generator pairs and $h \in \{1, -1, 2, -2\}$ are bundled in a single shared kernel \code{rfl} reduction (\leanid{DC2Minimal.all24CommChecks_ok}) reusing the four cached jets. By Theorem~\ref{thm:four_point}, this certifies all six canonical Weyl relations identically in $A_2(\Q[\hbar])$ (\leanid{DC2Minimal.weylRelations_pureQ_hbar}) and at $\hbar = 1$ in $A_2(\Q)$ (\leanid{DC2Minimal.weylRelations_pureQ}). Likewise, Proposition~\ref{prop:tildetau_criteria} and the $6$-slot invariance bridge reduce the Weyl relations, involutivity, and all four fixpoint identities $\tilde{\tau}_\Q(\iota(\hat{G}_\Q)) = \iota(\hat{G}_\Q)$ in $A_2(\Q)[x^{-1}]$ to pure-kernel \code{rfl} evaluations at $(B_x, B_q)$ (\leanid{DC2Minimal.tildeTau_Q_X}, \leanid{DC2Minimal.tildeTau_Q_involutive}, \leanid{DC2Minimal.tildeTau_Q_fixes_Xhat}--\leanid{DC2Minimal.tildeTau_Q_fixes_Zhat}).
+
+For an arbitrary field $K$ of characteristic zero, functorial base change along the injective field homomorphism $\Q \hookrightarrow K$ transfers all six canonical Weyl relations in $A_2(K)$ (\leanid{DC2Minimal.weylRelations_K}), all six formal-$\hbar$ Weyl relations in $A_2(K[\hbar])$ (\leanid{DC2Minimal.weylRelations_formal_K}), and the localized order-$2$ involution $\tilde{\tau}_K \in \Aut_K(A_2(K)[x^{-1}])$ (\leanid{DC2Minimal.tildeTau_X}, \leanid{DC2Minimal.tildeTau_involutive}, \leanid{DC2Minimal.tildeTau_fixes_Xhat}--\leanid{DC2Minimal.tildeTau_fixes_Zhat}). Moreover, because $\Q \hookrightarrow K$ is injective, base change preserves the exact PBW support Finset of every operator (\leanid{DC2Minimal.support_ratCastToWeyl_eq}); matching the actual PBW support of each cleared-integer operator to its duplicate-free slot support list (\leanid{DC2Minimal.support_toWeyl_Q_eq}) proves on the \emph{actual} $A_2(K)$ elements that $(\hat{X}_K, \hat{Q}_K, \hat{P}_K, \hat{Z}_K)$ have exact support cardinalities $(324, 463, 707, 538)$ summing to $2{,}032$ (\leanid{DC2Minimal.dc2CounterexampleEnd_termCounts}), exact momentum degrees $(2, 2, 2, 2)$ (\leanid{DC2Minimal.dc2CounterexampleEnd_momentumDegrees}), and exact total degrees $(27, 29, 32, 30)$ (\leanid{DC2Minimal.dc2CounterexampleEnd_totalDegrees}).
+
+Injectivity of $\hat{\Phi}_K$ follows from Theorem~\ref{thm:injectivity} (\leanid{DC2Minimal.dc2CounterexampleEnd_injective}). Non-surjectivity, $\neg \DC_2(K)$, and Ore skew-field non-birationality follow directly from Theorem~\ref{thm:involution_core}, formalized as \leanid{DC2Minimal.dc2CounterexampleEnd_not_surjective}, \leanid{DC2Minimal.not_dixmier_conjecture_2}, and \leanid{DC2Minimal.dc2CounterexampleEnd_not_skewField_surjective}. Finally, evaluation at $\hbar = 1$ ($\mathrm{ev}_1 : A_2(K[\hbar]) \to A_2(K)$) intertwines $\hat{\Phi}_{K,\hbar}$ with $\hat{\Phi}_K$; hence if $\hat{\Phi}_{K,\hbar}(A) = X$ for some $A \in A_2(K[\hbar])$, applying $\mathrm{ev}_1$ would yield $\hat{\Phi}_K(\mathrm{ev}_1(A)) = X$, contradicting part~(ii). Therefore $\hat{\Phi}_{K,\hbar}$ is non-surjective, proved as \leanid{DC2Minimal.dc2CounterexampleEndFormal_not_surjective}.
+\end{proof}
+
+\section{Direct Semiclassical Degeneration to \texorpdfstring{$\neg \PC_2(K)$}{not PC2(K)} and \texorpdfstring{$\neg \JC_4(K)$}{not JC4(K)}}\label{sec:classical}
+
+Because Theorem~\ref{thm:main_dc2} establishes the all-orders formal-$\hbar$ commutation relations in $A_2(\Q[\hbar])$, the canonical Poisson brackets of the classical limit follow by a pure structural theorem requiring \emph{zero} additional polynomial computation.
+
+\subsection{Exact Semiclassical Limit Theorem}\label{subsec:semiclassical}
+
+Equip the commutative polynomial ring $R[x, q, p, z]$ with the canonical four-variable Poisson bracket
+\begin{equation}\label{eq:poisson_def}
+  \{F, G\} := (\partial_p F\,\partial_x G - \partial_x F\,\partial_p G) + (\partial_z F\,\partial_q G - \partial_q F\,\partial_z G),
+\end{equation}
+so that $\{p, x\} = 1$, $\{z, q\} = 1$, and all other four coordinate brackets vanish (\leanid{DC2Minimal.poissonBracket}). For any formal-$\hbar$ operator $A \in A_2(\Q[\hbar])$ and $k \in \N$, denote by $\operatorname{coeff}_{\hbar^k}(A) \in \Q[x, q, p, z]$ the classical polynomial obtained by extracting the $\hbar^k$-coefficient of every PBW basis monomial (\leanid{DC2Minimal.weylFormalCoeffAt}).
+
+\begin{theorem}[Exact Semiclassical Limit]\label{thm:semiclassical}
+For any two elements $A, B \in A_2(\Q[\hbar])$,
+\begin{equation}\label{eq:semiclassical}
+  \operatorname{coeff}_{\hbar^1}\bigl([A, B]\bigr) = \bigl\{\operatorname{coeff}_{\hbar^0}(A),\; \operatorname{coeff}_{\hbar^0}(B)\bigr\} \quad \text{in } \Q[x, q, p, z].
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+By bilinearity, it suffices to verify~\eqref{eq:semiclassical} on single PBW monomials $A = p_1(\hbar) e(m_1)$ and $B = p_2(\hbar) e(m_2)$ with $m_i = (a_i, b_i, c_i, d_i) \in \N^4$ and $p_i \in \Q[\hbar]$. In the PBW expansion~\eqref{eq:pbw_mul} of $A \cdot B$, each $(k, l)$-summand carries a factor $\hbar^{k+l}$, so only $(k, l) \in \{(0,0), (1,0), (0,1)\}$ can contribute to the $\hbar^1$-coefficient:
+\begin{itemize}[leftmargin=2em]
+  \item $(k, l) = (0, 0)$ contributes $\bigl(p_1(0) p_2'(0) + p_1'(0) p_2(0)\bigr)\, x^{a_1+a_2} q^{b_1+b_2} p^{c_1+c_2} z^{d_1+d_2}$, which is symmetric under exchanging $(m_1, p_1) \leftrightarrow (m_2, p_2)$ and therefore cancels identically in $AB - BA$;
+  \item $(k, l) = (1, 0)$ contributes $c_1 a_2\, p_1(0) p_2(0)\, x^{a_1+a_2-1} q^{b_1+b_2} p^{c_1+c_2-1} z^{d_1+d_2} = \partial_p(A_0)\,\partial_x(B_0)$, where $A_0 := \operatorname{coeff}_{\hbar^0}(A)$ and $B_0 := \operatorname{coeff}_{\hbar^0}(B)$;
+  \item $(k, l) = (0, 1)$ contributes $d_1 b_2\, p_1(0) p_2(0)\, x^{a_1+a_2} q^{b_1+b_2-1} p^{c_1+c_2} z^{d_1+d_2-1} = \partial_z(A_0)\,\partial_q(B_0)$.
+\end{itemize}
+Subtracting the swapped expression for $BA$ yields precisely~\eqref{eq:poisson_def}. Formalized as \leanid{DC2Minimal.coeff1_comm_eq_poissonBracket}.
+\end{proof}
+
+Applying Theorem~\ref{thm:semiclassical} to the six formal-$\hbar$ Weyl relations of Theorem~\ref{thm:main_dc2} and base-changing along $\Q \hookrightarrow K$ immediately establishes all six canonical Poisson brackets for $\Phi_{\mathrm{cl}, K} = (X_{\mathrm{cl}}, Q_{\mathrm{cl}}, P_{\mathrm{cl}}, Z_{\mathrm{cl}})$ over every characteristic-zero field~$K$ (\leanid{DC2Minimal.classical_poisson_brackets_Q}, \leanid{DC2Minimal.classical_poisson_brackets}). For completeness, the classical polynomials $(X_{\mathrm{cl}}, Q_{\mathrm{cl}}, P_{\mathrm{cl}}, Z_{\mathrm{cl}})$ contain $(294, 425, 657, 499)$ monomials (total $1{,}875$) and retain the exact total degrees $(27, 29, 32, 30)$.
+
+\subsection{Exact Jacobian Determinant \texorpdfstring{$+1$}{+1} and Explicit \texorpdfstring{$\Q^4$}{Q\textasciicircum 4} Collision}\label{subsec:jc4_collision}
+
+Let $J(\Phi_{\mathrm{cl}, K}) \in M_4(K[x, q, p, z])$ denote the $4 \times 4$ Jacobian matrix with $(i, j)$-entry $\partial_{u_j} (\Phi_{\mathrm{cl}, K})_i$ in the variable ordering $(u_0, u_1, u_2, u_3) = (x, q, p, z)$ (\leanid{DC2Minimal.jacMatrix}), and let $\Omega \in M_4(K)$ be the standard symplectic matrix (\leanid{DC2Minimal.sympOmega})
+\[
+  \Omega := \begin{pmatrix} 0 & 0 & -1 & 0 \\ 0 & 0 & 0 & -1 \\ 1 & 0 & 0 & 0 \\ 0 & 1 & 0 & 0 \end{pmatrix}, \qquad \det(\Omega) = 1.
+\]
+
+\begin{proof}[Proof of Theorem~\ref{thm:main_pc2_jc4}]
+Part~(i) was established above via Theorem~\ref{thm:semiclassical}. For~(ii), a direct matrix expansion confirms that for any $F \in K[x, q, p, z]^4$, the $(i, j)$-entry of $J(F) \Omega J(F)^{\mathsf{T}}$ equals $\{F_i, F_j\}$ (\leanid{DC2Minimal.jacMatrix_mul_sympOmega_mul_transpose}). Hence part~(i) is equivalent to the symplectic matrix identity
+\[
+  J(\Phi_{\mathrm{cl}, K}) \,\Omega\, J(\Phi_{\mathrm{cl}, K})^{\mathsf{T}} = \Omega.
+\]
+Taking determinants yields $(\det J(\Phi_{\mathrm{cl}, K}))^2 \cdot \det(\Omega) = \det(\Omega)$, i.e., $(\det J(\Phi_{\mathrm{cl}, K}))^2 = 1$ in the integral domain $K[x, q, p, z]$ (\leanid{DC2Minimal.jacMatrix_det_sq_eq_one}). Over~$\Q$, this gives $(\det J - 1)(\det J + 1) = 0$, so $\det J \in \{+1, -1\}$ identically. To rule out the $-1$ branch, we evaluate the $4 \times 4$ Jacobian matrix at $P_1 = (1, 1, 0, 0)$: because $p = z = 0$ at $P_1$, all quadratic momentum terms drop out of every partial derivative, leaving only $(\partial_x c_{00,0}, \partial_q c_{00,0}, c_{10,0}, c_{01,0})$ evaluated at $(x, q) = (1, 1)$ (\leanid{DC2Minimal.jacRowAt11}). Exact integer determinant evaluation (\leanid{DC2Minimal.jacAt11Int}) gives
+\[
+  \det\bigl(\operatorname{diag}(D_X, D_Q, D_P, D_Z) \cdot J(\Phi_{\mathrm{cl}, \Q})(1, 1, 0, 0)\bigr) = D_X D_Q D_P D_Z,
+\]
+whence $\det J(\Phi_{\mathrm{cl}, \Q})(1, 1, 0, 0) = +1 \ne -1$. Therefore $\det J(\Phi_{\mathrm{cl}, \Q}) = 1$ identically in $\Q[x, q, p, z]$, and base change along $\Q \hookrightarrow K$ gives $\det J(\Phi_{\mathrm{cl}, K}) = 1$ identically in $K[x, q, p, z]$ (\leanid{DC2Minimal.classicalMap_jacDet_eq_one}).
+
+For~(iii), consider the two explicit rational points $P_1 := (1, 1, 0, 0)$ and $P_2 := (-1, 3, p_2, z_2) \in \Q^4 \hookrightarrow K^4$, where
+\begin{equation}\label{eq:collision_coords}
+\begin{aligned}
+  p_2 &:= \frac{88103813040386692024781802881064492402223797}{14229446019923788538199890140197482878720}, \\
+  z_2 &:= \frac{22813050813599171462000081327006866389}{4464849947450987540450417272175008}.
+\end{aligned}
+\end{equation}
+Exact rational arithmetic confirms that $P_2$ is literally the image of $P_1$ under the classical ($\hbar = 0$) specialization of the localized involution $\tilde{\tau}$ of~\eqref{eq:tildetau_def}:
+\[
+  -1 = -1, \qquad 3 = 1 + \frac{2}{1}, \qquad p_2 = A_p(1, 1), \qquad z_2 = A_z(1, 1),
+\]
+while $A_p(-1, 3) = p_2 + 2 z_2$ and $A_z(-1, 3) = -z_2$ recover $\tilde{\tau}_{\mathrm{cl}}(P_2) = P_1$. Since $2 = 1 - (-1) \ne 0$ in every characteristic-zero field~$K$, we have $P_1 \ne P_2$ in~$K^4$. Clearing denominators by $D_G \cdot (\mathrm{den}\, p_2)^2 (\mathrm{den}\, z_2)^2$ and checking exact integer equality in Lean's kernel (\leanid{DC2Minimal.checkCollisionOp}) proves $\Phi_{\mathrm{cl}, \Q}(P_1) = \Phi_{\mathrm{cl}, \Q}(P_2)$, and naturality of polynomial evaluation under $\Q \hookrightarrow K$ transfers the collision to every characteristic-zero field~$K$ (\leanid{DC2Minimal.classicalMap_collision}).
+
+For~(iv), if a polynomial map $G \in K[x, q, p, z]^4$ satisfied $G \circ \Phi_{\mathrm{cl}, K} = \mathrm{id}$, then evaluating at $P_1$ and $P_2$ would yield $P_1 = G(\Phi_{\mathrm{cl}, K}(P_1)) = G(\Phi_{\mathrm{cl}, K}(P_2)) = P_2$, contradicting $P_1 \ne P_2$ (\leanid{DC2Minimal.classicalMap_no_polynomial_inverse}). This proves both $\neg \JC_4(K)$ (\leanid{DC2Minimal.not_jacobian_conjecture_4}) and $\neg \PC_2(K)$ (\leanid{DC2Minimal.not_poisson_conjecture_2}).
+\end{proof}
+
+\section{Sharpness of Quadratic Momentum Degree: Reduction of Linear Momentum to \texorpdfstring{$\JC_2(K)$}{JC2(K)}}\label{sec:minimality}
+
+Why is maximum momentum degree $\max\deg_{p,z} = 2$ (realized uniformly as $(2, 2, 2, 2)$ in Theorem~\ref{thm:main_dc2}) the minimal nonlinear threshold? We now give the complete proof of Theorem~\ref{thm:minimality}, showing that dropping the momentum orders to the affine-momentum regime $(0, 0, 1, 1)$ forces the base coordinate map to be a planar Keller map over $K[x, q]$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:minimality}]
+Let $\varphi : A_2(K) \to A_2(K)$ be a $K$-algebra endomorphism with $\deg_{p,z}(\varphi(x)) = \deg_{p,z}(\varphi(q)) = 0$ and $\deg_{p,z}(\varphi(p)), \deg_{p,z}(\varphi(z)) \le 1$ (\leanid{DC2Minimal.momDegLe}). Identifying the momentum-degree-$0$ subalgebra of $A_2(K)$ with the commutative polynomial ring $K[x, q]$ via the injective ring embedding $\psi : K[x, q] \hookrightarrow A_2(K)$ (\leanid{DC2Minimal.mvXQToWeyl}), we expand each generator uniquely by momentum slot (\leanid{DC2Minimal.slotPolyXQ}):
+\begin{align*}
+  \varphi(x) &= \psi(f), & \varphi(q) &= \psi(g), \\
+  \varphi(p) &= \psi(a_P)\, p + \psi(b_P)\, z + \psi(c_P), &
+  \varphi(z) &= \psi(a_Z)\, p + \psi(b_Z)\, z + \psi(c_Z),
+\end{align*}
+for polynomials $f, g, a_P, b_P, c_P, a_Z, b_Z, c_Z \in K[x, q]$.
+
+By the Weyl Leibniz rules $p\,\psi(h) = \psi(h)\,p + \psi(\partial_x h)$ and $z\,\psi(h) = \psi(h)\,z + \psi(\partial_q h)$ for any $h \in K[x, q]$, the commutator of an affine-momentum operator with any base polynomial $h \in K[x, q]$ satisfies
+\[
+  \bigl[\psi(a)\,p + \psi(b)\,z + \psi(c),\; \psi(h)\bigr] = \psi(a\,\partial_x h + b\,\partial_q h).
+\]
+Applying $\varphi$ to the four canonical Weyl relations $[p, x] = 1$, $[p, q] = 0$, $[z, x] = 0$, $[z, q] = 1$ and cancelling $\psi$ by injectivity yields the four exact polynomial identities in $K[x, q]$:
+\[
+  a_P \partial_x f + b_P \partial_q f = 1, \qquad
+  a_P \partial_x g + b_P \partial_q g = 0, \qquad
+  a_Z \partial_x f + b_Z \partial_q f = 0, \qquad
+  a_Z \partial_x g + b_Z \partial_q g = 1.
+\]
+Equivalently, in the matrix ring $M_2(K[x, q])$,
+\[
+  \begin{pmatrix} a_P & b_P \\ a_Z & b_Z \end{pmatrix}
+  \begin{pmatrix} \partial_x f & \partial_x g \\ \partial_q f & \partial_q g \end{pmatrix}
+  = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}.
+\]
+Taking determinants produces the exact identity in $K[x, q]$:
+\[
+  (\partial_x f\,\partial_q g - \partial_q f\,\partial_x g)(a_P b_Z - b_P a_Z) = 1.
+\]
+Thus $\det D(f, g) = \partial_x f\,\partial_q g - \partial_q f\,\partial_x g$ is a unit in $K[x, q]$ (hence a nonzero scalar in $K^\times$). If $\JC_2(K)$ holds, then $(f, g)$ is a polynomial automorphism of $K[x, q]$, whose standard cotangent lift extends to an automorphism $\Psi \in \Aut_K(A_2(K))$; composing $\Psi^{-1} \circ \varphi$ fixes $x$ and $q$, and every endomorphism of $A_2(K)$ fixing $x$ and $q$ has the form $(x, q, p, z) \mapsto (x, q, p + \partial_x u(x, q), z + \partial_q u(x, q))$, which is an elementary automorphism. Therefore no $(0, 0, 1, 1)$ counterexample to $\DC_2(K)$ can exist without first disproving $\JC_2(K)$. Formalized as \leanid{DC2Minimal.linear_momentum_reduces_to_JC2}.
+\end{proof}
+
+\begin{remark}[The Differential-Order Landscape of $\DC_2(K)$]\label{rem:landscape}
+Theorem~\ref{thm:minimality} and Theorem~\ref{thm:main_dc2} together delineate the exact threshold in differential order for $\DC_2(K)$:
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Linear momentum} $\deg_{p,z} \le (0, 0, 1, 1)$: equivalent to the planar Jacobian Conjecture $\JC_2(K)$ (still open as of December~$2026$).
+  \item \emph{Quadratic momentum} $\max\deg_{p,z} = 2$ (attained uniformly as $(2, 2, 2, 2)$): the minimal nonlinear maximum differential order, realized unconditionally over~$\Q$ and every characteristic-zero field~$K$ by Theorem~\ref{thm:main_dc2} ($2{,}032$ PBW terms, total degree~$32$, localized involution $\tilde{\tau}$, no order-$0$ generator) and over $K_\alpha$ by Theorem~\ref{thm:compact_qalpha} ($1{,}705$ PBW terms).
+  \item \emph{Higher differential order} $(0, 4, 6, 10)$: realized by Kiselev's first disproof~\cite{Kiselev2026} ($6{,}977$ PBW terms, total degree~$68$, order-$0$ reducible generator $R = x(2 - 3xq)$, compact $24$-digit denominators).
+\end{itemize}
+Whether any proper self-embedding of $A_2(K)$ exists with $\deg_{p,z}(\varphi(x)) = 0$ and maximum differential order $\le 2$ (or $\le 4$), and whether $\DC_1(K)$ or $\JC_2(K)$ holds, remain open questions.
+\end{remark}
+
+\section{Lean~4.27.0 Formalization, Kernel Axiom Audit, and Independent Verification}\label{sec:verification}
+
+To eliminate any possibility of algebraic sign errors, denominator mismatches, or hidden hypotheses, we machine-checked Theorems~\ref{thm:main_dc2}, \ref{thm:main_pc2_jc4}, and~\ref{thm:minimality} end-to-end inside Lean~4.27.0 against Mathlib~v4.27.0, and additionally constructed a zero-dependency exact rational Python verifier covering both the pure-$\Q$ and compact $\Q(\alpha)$ datasets.
+
+\subsection{Lean~4.27.0 Module Architecture and Pure-Kernel Audit}\label{subsec:lean_arch}
+
+The formalization comprises five Lean~4 modules totaling $11{,}680$ lines ($965{,}938$ bytes), compiled cleanly from scratch under Lean~\code{v4.27.0} with \code{-{-}threads=3}, \code{-DautoImplicit=false}, and \code{-DrelaxedAutoImplicit=false}. Table~\ref{tab:lean_modules} lists exact module sizes, declaration counts, static escape-hatch scan results, and clean build times.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact Lean~4.27.0 module inventory, static escape-hatch scan, and clean end-to-end build metrics (\code{-{-}threads=3}, \code{-DautoImplicit=false}, \code{-DrelaxedAutoImplicit=false}).}\label{tab:lean_modules}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrrc@{}}
+\toprule
+Module & Lines & Bytes & Thms & Lems & Defs/Insts & Escape Hits & Build Time & Warn/Err \\
+\midrule
+\filepath{CanonicalWeylA2.lean} & $3{,}521$ & $171{,}781$ & $13$ & $190$ & $88$ & $0$ & $37.11\mathrm{s}$ & $0 / 0$ \\
+\filepath{KroneckerBridge.lean} & $4{,}545$ & $269{,}387$ & $9$ & $151$ & $101$ & $0$ & $74.11\mathrm{s}$ & $0 / 0$ \\
+\filepath{PureQCounterexample.lean} & $923$ & $373{,}907$ & $20$ & $20$ & $26$ & $0$ & $126.18\mathrm{s}$ & $0 / 0$ \\
+\filepath{MainDisproofAndClassical.lean} & $2{,}604$ & $146{,}700$ & $26$ & $115$ & $60$ & $0$ & $42.51\mathrm{s}$ & $0 / 0$ \\
+\filepath{VerifyAxioms.lean} & $87$ & $4{,}163$ & $0$ & $0$ & $0$ & $0$ & $42.19\mathrm{s}$ & $0 / 0$ \\
+\midrule
+\textbf{Total} & $\mathbf{11{,}680}$ & $\mathbf{965{,}938}$ & $\mathbf{68}$ & $\mathbf{476}$ & $\mathbf{275}$ & $\mathbf{0}$ & $\mathbf{322.51\mathrm{s}}$ & $\mathbf{0 / 0}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Comment-stripped static scanning across all $11{,}680$ lines confirms \emph{zero} occurrences of \code{sorry}, \code{admit}, \code{native\_decide}, \code{axiom}, \code{unsafe}, \code{implemented\_by}, or \code{@[extern}. Moreover, \filepath{VerifyAxioms.lean} executes \code{\#print axioms} on \emph{every one of the $68$ exported theorems} across the four proof modules:
+\begin{itemize}[leftmargin=2em]
+  \item $2/68$ extensionality theorems (\leanid{DC2Minimal.WeylA2InvXParam.ext}, \leanid{DC2Minimal.WeylA2Param.ext}) depend strictly on \code{[propext, Quot.sound]};
+  \item the other $66/68$ exported theorems depend strictly on \code{[propext, Classical.choice, Quot.sound]};
+  \item $0/68$ theorems invoke \code{sorryAx}, \code{Lean.ofReduceBool}, \code{Lean.trustCompiler}, or any custom axiom;
+  \item $0$ external mathematical hypotheses are assumed anywhere in the codebase.
+\end{itemize}
+Table~\ref{tab:traceability} maps the flagship definitions and theorems of this manuscript to their exact Lean~4 declarations, and Table~\ref{tab:all_axioms} summarizes the complete $68$-theorem axiom audit across all four proof modules.
+
+\begin{table}[htbp]
+\centering
+\caption{Traceability matrix linking manuscript results to exact Lean~4.27.0 declarations and \code{\#print axioms} verification ($68/68$ exported theorems audited).}\label{tab:traceability}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{6.6cm}l@{}}
+\toprule
+Manuscript Result & Exact Lean~4 Declaration (\code{DC2Minimal.*}) & Module \\
+\midrule
+Canonical $A_2(K)$ \& $\DC_2(K)$ & \leanid{WeylA2}, \leanid{DixmierConjecture2} & \filepath{CanonicalWeylA2.lean} \\
+Formal $A_2(K[\hbar])$ \& $A_2(K)[x^{-1}]$ & \leanid{WeylA2Formal}, \leanid{WeylA2InvX} & \filepath{CanonicalWeylA2.lean} \\
+Chu--Vandermonde (Lem.~\ref{lem:chu_vandermonde}) & \leanid{fallingFact_chu_vandermonde} & \filepath{CanonicalWeylA2.lean} \\
+Associativity (Prop.~\ref{prop:assoc}) & \leanid{WeylA2InvXParam.act_faithful}, \leanid{WeylA2InvXParam.weylMul_assoc} & \filepath{CanonicalWeylA2.lean} \\
+Injectivity (Thm.~\ref{thm:injectivity}) & \leanid{WeylA2Param.weylA2_hom_injective} & \filepath{CanonicalWeylA2.lean} \\
+Involution core (Thm.~\ref{thm:involution_core}) & \leanid{not_surjective_of_localized_involution}, \leanid{skewField_not_surjective_of_involution} & \filepath{CanonicalWeylA2.lean} \\
+Kronecker unicity (Thm.~\ref{thm:kron2}) & \leanid{poly_eq_zero_of_eval_eq_zero}, \leanid{mvPoly2_eq_zero_of_eval_eq_zero} & \filepath{CanonicalWeylA2.lean} \\
+$15$-slot product \& Kron.\ comm. & \leanid{MvQuadOp.toWeyl_mul}, \leanid{MvQuadOp.comm_eq_of_kron} & \filepath{KroneckerBridge.lean} \\
+$4$-pt $\hbar$-interp.\ (Thm.~\ref{thm:four_point}) & \leanid{formalQuadOp_comm_formal_Q}, \leanid{formalQuadOp_comm_canonical_Q} & \filepath{KroneckerBridge.lean} \\
+$\tilde{\tau}$ criteria (Prop.~\ref{prop:tildetau_criteria}) & \leanid{TildeTauData.weylRelations_of_kron}, \leanid{TildeTauData.involutive_of_kron} & \filepath{KroneckerBridge.lean} \\
+$\tilde{\tau}$ fixpoint bridge & \leanid{TildeTauData.fixes_formalQuadOp_of_kron} & \filepath{KroneckerBridge.lean} \\
+Pure-$\Q$ Weyl & \leanid{weylRelations_pureQ_hbar}, \leanid{weylRelations_pureQ} & \filepath{PureQCounterexample.lean} \\
+Pure-$\Q$ $\tilde{\tau}$ invariance & \leanid{tildeTau_Q_X}, \leanid{tildeTau_Q_involutive}, \leanid{tildeTau_Q_fixes_Xhat} & \filepath{PureQCounterexample.lean} \\
+$\neg\DC_2(K)$ (Thm.~\ref{thm:main_dc2}(ii)) & \leanid{dc2CounterexampleEnd_injective}, \leanid{not_dixmier_conjecture_2} & \filepath{MainDisproofAndClassical.lean} \\
+Skew-field (Thm.~\ref{thm:main_dc2}(iii)) & \leanid{dc2CounterexampleEnd_not_skewField_surjective} & \filepath{MainDisproofAndClassical.lean} \\
+Formal-$\hbar$ (Thm.~\ref{thm:main_dc2}(iv)) & \leanid{dc2CounterexampleEndFormal_not_surjective} & \filepath{MainDisproofAndClassical.lean} \\
+PBW invariants (Thm.~\ref{thm:main_dc2}(i)) & \leanid{dc2CounterexampleEnd_termCounts}, \leanid{dc2CounterexampleEnd_momentumDegrees} & \filepath{MainDisproofAndClassical.lean} \\
+Total degrees (Thm.~\ref{thm:main_dc2}(i)) & \leanid{dc2CounterexampleEnd_totalDegrees}, \leanid{support_toWeyl_Q_eq} & \filepath{MainDisproofAndClassical.lean} \\
+Semiclassical (Thm.~\ref{thm:semiclassical}) & \leanid{coeff1_comm_eq_poissonBracket}, \leanid{classical_poisson_brackets} & \filepath{MainDisproofAndClassical.lean} \\
+$\det J = 1$ \& collision & \leanid{classicalMap_jacDet_eq_one}, \leanid{classicalMap_collision} & \filepath{MainDisproofAndClassical.lean} \\
+$\neg\JC_4(K)$ \& $\neg\PC_2(K)$ & \leanid{not_jacobian_conjecture_4}, \leanid{not_poisson_conjecture_2} & \filepath{MainDisproofAndClassical.lean} \\
+Minimality (Thm.~\ref{thm:minimality}) & \leanid{linear_momentum_reduces_to_JC2} & \filepath{MainDisproofAndClassical.lean} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Complete module-by-module summary of the $68/68$ \code{\#print axioms} audit in \filepath{VerifyAxioms.lean}.}\label{tab:all_axioms}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lccl@{}}
+\toprule
+Module & Thms & Audited & Permitted Axiom Set Observed \\
+\midrule
+\filepath{CanonicalWeylA2.lean} & $13$ & $13/13$ & $2$ strictly \code{[propext, Quot.sound]}; $11$ standard \\
+\filepath{KroneckerBridge.lean} & $9$ & $9/9$ & $9$ strictly \code{[propext, Classical.choice, Quot.sound]} \\
+\filepath{PureQCounterexample.lean} & $20$ & $20/20$ & $20$ strictly \code{[propext, Classical.choice, Quot.sound]} \\
+\filepath{MainDisproofAndClassical.lean} & $26$ & $26/26$ & $26$ strictly \code{[propext, Classical.choice, Quot.sound]} \\
+\midrule
+\textbf{Total} & $\mathbf{68}$ & $\mathbf{68/68}$ & \textbf{Zero \code{sorryAx}, \code{ofReduceBool}, \code{trustCompiler}, or custom} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Standalone Zero-Dependency Exact Rational Python Verifier}\label{subsec:python_verifier}
+
+As an independent computational cross-check that parses the raw JSON certificates directly (sharing zero code with Lean and using only the Python standard library: \code{collections}, \code{fractions}, \code{itertools}, \code{json}, \code{math}, \code{pathlib}, \code{sys}, \code{time}), the ancillary directory \filepath{anc/} provides:
+\begin{itemize}[leftmargin=2em]
+  \item \filepath{anc/dc2_counterexample_pure_Q.json} ($196{,}087$ bytes): the exact $2{,}032$-term pure-$\Q$ operators, localized involution $(A_p, A_z)$, Laurent gauge potential~$H$, and rational collision $(P_1, P_2)$;
+  \item \filepath{anc/dc2_counterexample_compact_Qalpha.json} ($164{,}087$ bytes): the exact $1{,}705$-term quartic $K_\alpha$ operators, minimal polynomial $M(t)$, localized involution $(A_p, A_z)$, and collision data;
+  \item \filepath{anc/verify_dc2_counterexamples.py} ($821$ lines, $33{,}490$ bytes): standalone exact rational/integer verifier executing under \code{python -W error::SyntaxWarning} \filepath{anc/verify_dc2_counterexamples.py} with exit code~$0$ and $0$ failures in under one minute (approximately $52$--$62\text{ s}$ on commodity hardware).
+\end{itemize}
+Table~\ref{tab:python_checks} summarizes all ten verification suites independently executed by \filepath{anc/verify_dc2_counterexamples.py}. In particular, Check~3 independently tests the six commutators as literal differential operators acting on a faithful basis of $18$ monomials in $\Q[x, q]$ ($x^i q^j$ for $0 \le i, j \le 3$ plus $x^4 q^4$ and $x^5 q^3$, which suffices because every commutator has differential order $\le 3$), completely independent of the PBW multiplication law~\eqref{eq:pbw_mul}.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of exact rational/integer verification checks passed by \filepath{anc/verify_dc2_counterexamples.py} (zero external packages, zero floating-point arithmetic, exit code~$0$, $0$ failures).}\label{tab:python_checks}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llc@{}}
+\toprule
+Certificate & Exact Check Executed & Outcome \\
+\midrule
+Pure-$\Q$ ($2{,}032$ terms) & Strict $A_2(\Q)$ membership ($\N^4$ exponents, $\deg_{p,z}=(2,2,2,2)$, tot $(27,29,32,30)$) & PASS \\
+Pure-$\Q$ ($2{,}032$ terms) & $6/6$ exact PBW Weyl commutators in $A_2(\Q)$ at $\hbar = 1$ (cleared-$\Z$) & PASS \\
+Pure-$\Q$ ($2{,}032$ terms) & $6/6$ literal differential-operator commutators on $18$ basis monomials of $\Q[x, q]$ & PASS \\
+Pure-$\Q$ ($2{,}032$ terms) & $\tilde{\tau}$ in $A_2(\Q)[x^{-1}]$: unit, $6/6$ Weyl, $\tilde{\tau}^2 = \mathrm{id}$, $4/4$ fixpoints, $H$-gauge identity & PASS \\
+Pure-$\Q$ ($2{,}032$ terms) & $6/6$ exact all-orders formal-$\hbar$ commutators in $A_2(\Q[\hbar])$ ($\hbar^0\dots\hbar^4$) & PASS \\
+Pure-$\Q$ ($2{,}032$ terms) & Classical limit: $6/6$ Poisson brackets, $\det J \equiv 1$, $\Q^4$ collision $P_1 \ne P_2$, $\det J(P_i) = 1$ & PASS \\
+Compact $\Q(\alpha)$ ($1{,}705$ terms) & Irreducibility of $21789 t^4 + 5688 t^3 + 1036 t^2 + 352 t + 1024$ over $\Q$ via $\F_7$ & PASS \\
+Compact $\Q(\alpha)$ ($1{,}705$ terms) & Strict $A_2(\Q(\alpha))$ membership ($\N^4$, $\deg_{p,z}=(2,2,2,2)$, tot $(27,29,32,30)$) & PASS \\
+Compact $\Q(\alpha)$ ($1{,}705$ terms) & $6/6$ exact PBW Weyl commutators in $A_2(\Q(\alpha))$ (division-free $L^3$-scaled $\Z[\alpha]$) & PASS \\
+Compact $\Q(\alpha)$ ($1{,}705$ terms) & $\tilde{\tau}_\alpha$ in $A_2(\Q(\alpha))[x^{-1}]$: $6/6$ Weyl, $\tilde{\tau}_\alpha^2 = \mathrm{id}$, $4/4$ fixpoint identities & PASS \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Reproducibility and AI-Assisted Workflow Disclosure]\label{rem:ai_disclosure}
+The discovery of the contracted cuspidal Legendrian operator family, the design of the bivariate Kronecker Lean~4 verification bridge, the Lean~4.27.0 proof engineering, and the manuscript preparation were conducted under human direction using multi-agent AI research workflows. Every mathematical claim for the pure-$\Q$ family over arbitrary characteristic-zero fields is unconditionally machine-checked by the Lean~4.27.0 kernel without external hypotheses, and both certificates are independently verified in exact rational arithmetic by the accompanying zero-dependency script in \filepath{anc/}. Full workflow details are documented in the accompanying disclosure file \filepath{AI_USE.txt}.
+\end{remark}
+
+\par\medskip\noindent\textbf{Supplementary material.}\enspace
+The \proofhref{https://github.com/SamPetkov/dc2-minimal-quadratic-lean}{companion repository on GitHub} contains the supporting material and a guide to its scope.
+The \href{https://hexagonmath.org/2612.01605v1}{original version on Hexagon} remains available.
+\par\medskip
+\begin{thebibliography}{99}
+
+\bibitem{AdjamagboVanDenEssen2007}
+K.~Adjamagbo and A.~van~den~Essen, \emph{A proof of the equivalence of the Dixmier, Jacobian and Poisson conjectures}, Acta Math. Vietnam. \textbf{32} (2007), no.~2--3, 205--214; preprint \url{https://arxiv.org/abs/math/0608009}.
+
+\bibitem{BassConnellWright1982}
+H.~Bass, E.~H.~Connell, and D.~Wright, \emph{The Jacobian conjecture: reduction of degree and formal expansion of the inverse}, Bull. Amer. Math. Soc. (N.S.) \textbf{7} (1982), no.~2, 287--330.
+
+\bibitem{Bavula2012}
+V.~V.~Bavula, \emph{An analogue of the conjecture of Dixmier is true for the algebra of polynomial integro-differential operators}, J.~Algebra \textbf{372} (2012), 237--250.
+
+\bibitem{BelovKanelKontsevich2005}
+A.~Belov-Kanel and M.~Kontsevich, \emph{Automorphisms of the Weyl algebra}, Lett. Math. Phys. \textbf{74} (2005), no.~2, 181--199, \url{https://doi.org/10.1007/s11005-005-0027-5}.
+
+\bibitem{BelovKanelKontsevich2007}
+A.~Belov-Kanel and M.~Kontsevich, \emph{The Jacobian conjecture is stably equivalent to the Dixmier conjecture}, Mosc. Math. J. \textbf{7} (2007), no.~2, 209--218.
+
+\bibitem{Dixmier1968}
+J.~Dixmier, \emph{Sur les alg\`ebres de Weyl}, Bull. Soc. Math. France \textbf{96} (1968), 209--242.
+
+\bibitem{Gao2026}
+S.~Gao, \emph{Counterexamples to the Jacobian conjecture in dimensions greater than two}, preprint, \url{https://arxiv.org/abs/2608.00222} (July~2026; revised November~2026).
+
+\bibitem{Keller1939}
+O.-H.~Keller, \emph{Ganze Cremona-Transformationen}, Monatsh. Math. Phys. \textbf{47} (1939), 299--306.
+
+\bibitem{Kiselev2026}
+D.~Kiselev, \emph{A proper self-embedding of the second Weyl algebra}, Zenodo (6~December~2026), \url{https://doi.org/10.5281/zenodo.24897505}; companion repository \url{https://github.com/DaniilKi/a2-weyl-self-embedding}.
+
+\bibitem{Long2026}
+C.~D.~Long, \emph{An explicit counterexample to the rank-two Poisson conjecture}, preprint, \url{https://arxiv.org/abs/2608.23777} (July~2026).
+
+\bibitem{MakarLimanov1984}
+L.~Makar-Limanov, \emph{On automorphisms of Weyl algebra}, Bull. Soc. Math. France \textbf{112} (1984), 359--363.
+
+\bibitem{Tsuchimoto2003}
+Y.~Tsuchimoto, \emph{Preliminaries on Dixmier conjecture}, Mem. Fac. Sci. Kochi Univ. Ser.~A Math. \textbf{24} (2003), 43--59.
+
+\bibitem{Tsuchimoto2005}
+Y.~Tsuchimoto, \emph{Endomorphisms of Weyl algebra and $p$-curvatures}, Osaka J. Math. \textbf{42} (2005), no.~2, 435--452.
+
+\bibitem{VanDenEssen2000}
+A.~van~den~Essen, \emph{Polynomial Automorphisms and the Jacobian Conjecture}, Progress in Mathematics, vol.~190, Birkh\"auser, Basel, 2000.
+
+\bibitem{VanDenEssen2026}
+A.~van~den~Essen, \emph{An elementary way to find a counterexample to the Jacobian Conjecture}, preprint, \url{https://arxiv.org/abs/2609.17795} (September~2026).
+
+\end{thebibliography}
+
+\end{document}
